@@ -13,6 +13,19 @@
   } = $props();
   const uid = $props.id();
   let selected = $state<any>(null);
+  // Display-only exposure: preserve RGB ratios/hue, lift dim nonzero frames.
+  // This never changes API pixels, firmware brightness or the clock mask.
+  function appearance(pixel: number[] | undefined) {
+    if (!pixel) return null;
+    const peak = Math.max(...pixel);
+    if (peak === 0) return null;
+    const exposure = ((0.78 + 0.22 * Math.pow(peak / 255, 0.35)) * 255) / peak;
+    const channels = pixel.map((value) => Math.round(value * exposure));
+    return {
+      color: rgb(channels),
+      core: rgb(channels.map((value) => Math.round(210 + (value * 45) / 255))),
+    };
+  }
   function select(p: any) {
     selected = p;
     onselect(p);
@@ -42,9 +55,27 @@
           stop-color="#536e70"
         /><stop offset="1" stop-color="#132329" /></linearGradient
       >
-      <filter id="{uid}-glow" x="-100%" y="-100%" width="300%" height="300%"
-        ><feGaussianBlur stdDeviation="1.9" /></filter
+      <!-- Bounded vertical halos leave a gap at the reference LED spacing. -->
+      <filter
+        id="{uid}-glow"
+        x="-50%"
+        y="-20%"
+        width="200%"
+        height="140%"
+        color-interpolation-filters="sRGB"
       >
+        <feGaussianBlur stdDeviation="1.2" />
+      </filter>
+      <filter
+        id="{uid}-ring-glow"
+        x="-12%"
+        y="-60%"
+        width="124%"
+        height="220%"
+        color-interpolation-filters="sRGB"
+      >
+        <feGaussianBlur stdDeviation="1.25" />
+      </filter>
     </defs>
     <g
       id="{uid}-body"
@@ -141,38 +172,72 @@
         >
           <title>{p.id} · {p.ledIndices.join(', ')}</title>
           {#if p.role === 'separator'}
-            {#each p.ledIndices as index, i}<rect
-                x={130 - width / 2 + (width * i) / p.ledIndices.length}
-                {y}
-                width={width / p.ledIndices.length}
-                height="2.5"
-                fill={rgb(frame?.pixels?.[index])}
-                stroke="#8c8d65"
-                stroke-width=".4"
-              />{/each}
+            {#each p.ledIndices as index, i}
+              {@const light = appearance(frame?.pixels?.[index])}
+              {@const x = 130 - width / 2 + (width * i) / p.ledIndices.length}
+              {@const segmentWidth = width / p.ledIndices.length}
+              <g data-led-index={index} data-light={light ? 'on' : 'off'}>
+                <rect
+                  {x}
+                  y={y - 2.6}
+                  width={segmentWidth}
+                  height="5.2"
+                  fill="#152025"
+                  stroke="#43514d"
+                  stroke-width=".65"
+                />
+                {#if light}
+                  <rect
+                    {x}
+                    y={y - 2.4}
+                    width={segmentWidth}
+                    height="4.8"
+                    fill={light.color}
+                    opacity=".9"
+                    filter="url(#{uid}-ring-glow)"
+                  />
+                  <rect
+                    {x}
+                    y={y - 2}
+                    width={segmentWidth}
+                    height="4"
+                    fill={light.color}
+                  />
+                  <rect
+                    {x}
+                    y={y - 0.5}
+                    width={segmentWidth}
+                    height="1"
+                    fill={light.core}
+                  />
+                {/if}
+              </g>
+            {/each}
           {:else}
             <circle
               cx="136"
               cy={y}
-              r="2.5"
-              fill="#1a2520"
-              stroke="#8b9282"
-              stroke-width=".7"
+              r="5"
+              fill="#142023"
+              stroke="#45544e"
+              stroke-width=".8"
             />
             {#each p.ledIndices as index, i}
-              {@const pixel = frame?.pixels?.[index]}
-              {#if pixel?.some((v: number) => v > 0)}<circle
-                  cx={136 + i * 2}
-                  cy={y}
-                  r="3.6"
-                  fill={rgb(pixel)}
-                  filter="url(#{uid}-glow)"
-                /><circle
-                  cx={136 + i * 2}
-                  cy={y}
-                  r="1.8"
-                  fill={rgb(pixel)}
-                />{/if}
+              {@const light = appearance(frame?.pixels?.[index])}
+              <g data-led-index={index} data-light={light ? 'on' : 'off'}>
+                {#if light}
+                  <circle
+                    cx={136 + i * 2}
+                    cy={y}
+                    r="4.2"
+                    fill={light.color}
+                    opacity=".9"
+                    filter="url(#{uid}-glow)"
+                  />
+                  <circle cx={136 + i * 2} cy={y} r="3.8" fill={light.color} />
+                  <circle cx={136 + i * 2} cy={y} r="1.5" fill={light.core} />
+                {/if}
+              </g>
             {/each}
           {/if}
           {#if technical}<text

@@ -67,3 +67,11 @@ Die vorhandenen Assertions belegen die genannten Fälle, keine formale Vollverif
 Der genaue Bericht steht in `artifacts/firmware-build.log`; App-Slots je 3.997.696 Byte (0x3d0000), 8 MiB Referenzflash. Statische Linkerwerte sind keine Messung des Laufzeitheaps. Insbesondere der nahezu vollständig belegte separat ausgewiesene 16-KiB-IRAM-Bereich wird vom ESP-IDF-Linker akzeptiert; das kombinierte DIRAM-Budget und tatsächliche Laufzeitreserven müssen auf Hardware betrachtet werden.
 
 Abschließender erfolgreicher Lauf: App-Binärdatei **1.235.968 Byte**. Slot **3.997.696 Byte**. **2.761.728 Byte Reserve**. DIRAM statisch 117.967 Byte. separat ausgewiesenes IRAM 16.383 Byte. Clean-Archive-Prüfung einschließlich komplett neuem ESP32-Build bestanden; keine zusätzlichen Buildblocker.
+
+## Task 02 – Sichtbarkeit des digitalen Zwillings
+
+Ausschließlich SVG-Leuchtendarstellung geändert: etwa doppelte Punktgröße, gesättigte Farbflächen/helle Kerne, begrenzte weiche Halos, breitere leuchtende Ringbänder und nichtlineare visuelle Belichtung für nichtschwarze Pixel. Keine Änderungen an Core, Treiber, Firmware-Helligkeit oder Uhrlogik.
+
+Vergleich und technische Details: [docs/task02-leuchten.md](task02-leuchten.md). Acht vor/nach PNGs unter `docs/assets/task02/`, jeweils Desktop/Mobile und Light/Dark, identische angehaltene Vorschau 12:34:56 UTC bei 8 % Helligkeit. Nachher-Ansichten visuell im Browser kontrolliert.
+
+Abschließender Befehl: `RHEINTURM_TEST_PORT=18082 scripts/check.sh`; Log `artifacts/task02/check-final.log`. Ergebnis: Host/Core (521.840 Assertions), 11 API-Integrationstests, Prozess-/Persistenztests, Schemata, Svelte/TypeScript, Prettier, 3 Vitest-Tests und Vite-Produktionsbuild erfolgreich; 6 Playwright-Tests erfolgreich (bisherige 4 plus Leuchtendarstellung bei 1 %, Schwarz ohne Glow, Primärfarberhalt, Preview-Isolation und Tastaturinteraktion auf Desktop/Mobile). Der erste Browserlauf deckte eine fehlende Wiederherstellung des temporären Testprofils auf; dies wurde korrigiert und die gesamte Suite erneut ausgeführt. Kein Hardwaretest/Flash und keine Änderung der bestehenden Releasebinaries.
