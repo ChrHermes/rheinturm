@@ -44,7 +44,6 @@ button {
   min-height: 44px;
   padding: 10px 15px;
   cursor: pointer;
-  transition: background 0.15s;
 }
 button:hover {
   background: #31403e;
@@ -285,6 +284,7 @@ input[type='color'] {
 }
 .buttons {
   display: flex;
+  align-items: center;
   gap: 8px;
   flex-wrap: wrap;
   margin: 14px 0;
