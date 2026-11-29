@@ -1,6 +1,6 @@
 # Rheinturm · Lichtzeitpegel
 
-Lokales Control Center für ein 3D-Druck-Modell des Düsseldorfer Rheinturms. Sechs unäre Zifferngruppen zeigen die normale 24-Stunden-Zeit: beispielsweise 12:34:56 → 1/2/3/4/5/6 aktive Bullaugen. 39 Zeitleuchten plus fünf logische Trennringe im virtuellen Referenzprofil, keine Festlegung der realen LED-Anzahl.
+Lokales Control Center für ein 3D-Druck-Modell des Düsseldorfer Rheinturms. Sechs unäre Zifferngruppen zeigen die normale 24-Stunden-Zeit: beispielsweise 12:34:56 → 1/2/3/4/5/6 aktive Bullaugen. 75 physische PL9823: 39 Zeitleuchten, 21 Reserve-LEDs, zwei Trennringe mit je sieben LEDs und ein Antennenfeuer. Das elektrische Referenzmapping ist vorläufig; siehe [Task 03](docs/task03.md).
 
 **Entwicklungsstand: 1.0.0 RC, Hardware-Abnahme offen.** Den detaillierten Abnahmestand und verbleibende Softwaregrenzen enthält [docs/testing.md](docs/testing.md). Kein Flash, Push, Tag oder externe Veröffentlichung wurde automatisiert.
 
@@ -50,4 +50,4 @@ Dashboard, Beleuchtung, Zeit & Automatik, Diagnose, System. Entwürfe werden ers
 - [UI und Referenzvergleich](docs/ui.md)
 - [Testnachweis und physische Abnahme](docs/testing.md)
 
-HTTP dient nur dem vertrauenswürdigen Heimnetz. Passwörter und Cookies sind auf dem Transport ohne TLS nicht Ende-zu-Ende geschützt. Kein Portforwarding/UPnP. WS2812 liefert keinerlei physisches Licht- oder Fehlerfeedback. Stromwerte sind Schätzungen.
+HTTP dient nur dem vertrauenswürdigen Heimnetz. Passwörter und Cookies sind auf dem Transport ohne TLS nicht Ende-zu-Ende geschützt. Kein Portforwarding/UPnP. Die PL9823-Kette liefert keinerlei physisches Licht- oder Fehlerfeedback. Stromwerte sind Schätzungen.
