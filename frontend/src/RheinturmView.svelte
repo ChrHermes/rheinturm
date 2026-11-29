@@ -1,5 +1,6 @@
 <script lang="ts">
   import { rgb } from './api';
+  import { positionName } from './labels';
   let {
     mapping,
     frame,
@@ -158,7 +159,7 @@
     </g>
     <g id="{uid}-lights">
       {#each mapping?.positions || [] as p (p.id)}
-        {@const y = 365 + p.y * 560}
+        {@const y = p.role === 'beacon' ? 20 : 365 + p.y * 560}
         {@const width = 30 + (y - 356) * 0.062}
         <g
           data-position={p.id}
@@ -168,7 +169,7 @@
           onkeydown={(e) => {
             if (e.key === 'Enter' || e.key === ' ') select(p);
           }}
-          aria-label={`${p.id}, ${p.role}, LED ${p.ledIndices.join(', ')}`}
+          aria-label={`${positionName(p)}, LED ${p.ledIndices.join(', ')}`}
         >
           <title>{p.id} · {p.ledIndices.join(', ')}</title>
           {#if p.role === 'separator'}
@@ -215,9 +216,9 @@
             {/each}
           {:else}
             <circle
-              cx="136"
+              cx={p.role === 'beacon' ? 130 : 136}
               cy={y}
-              r="5"
+              r="3.8"
               fill="#142023"
               stroke="#45544e"
               stroke-width=".8"
@@ -227,20 +228,30 @@
               <g data-led-index={index} data-light={light ? 'on' : 'off'}>
                 {#if light}
                   <circle
-                    cx={136 + i * 2}
+                    cx={(p.role === 'beacon' ? 130 : 136) + i * 2}
                     cy={y}
-                    r="4.2"
+                    r="3.6"
                     fill={light.color}
                     opacity=".9"
                     filter="url(#{uid}-glow)"
                   />
-                  <circle cx={136 + i * 2} cy={y} r="3.8" fill={light.color} />
-                  <circle cx={136 + i * 2} cy={y} r="1.5" fill={light.core} />
+                  <circle
+                    cx={(p.role === 'beacon' ? 130 : 136) + i * 2}
+                    cy={y}
+                    r="3.2"
+                    fill={light.color}
+                  />
+                  <circle
+                    cx={(p.role === 'beacon' ? 130 : 136) + i * 2}
+                    cy={y}
+                    r="1.5"
+                    fill={light.core}
+                  />
                 {/if}
               </g>
             {/each}
           {/if}
-          {#if technical}<text
+          {#if technical && p.role !== 'beacon'}<text
               x="182"
               y={y + 2}
               fill="currentColor"
@@ -255,3 +266,22 @@
       {selected.id} · LED {selected.ledIndices.join(', ')}
     </p>{/if}
 </div>
+
+{#if technical}
+  <div class="ring-detail">
+    {#each mapping?.positions.filter((p: any) => p.role === 'separator') || [] as p}
+      <p class="muted">
+        {positionName(p)} · Draufsicht: 1 vorne, 2–7 umlaufend
+      </p>
+      <div class="buttons">
+        {#each p.ledIndices as index, i}
+          <button
+            aria-label={`${positionName(p)}, LED ${index}`}
+            onclick={() => select({ ...p, ledIndices: [index] })}
+            >{i + 1} · LED {index}</button
+          >
+        {/each}
+      </div>
+    {/each}
+  </div>
+{/if}

@@ -5,10 +5,8 @@ test('Login, twin, preview, profiles, mapping and backup', async ({
   await page.goto('/');
   await page.getByLabel('Admin-Passwort').fill('Ephemeral-test-only-123');
   await page.getByRole('button', { name: 'Anmelden', exact: true }).click();
-  await expect(
-    page.getByRole('heading', { name: 'Zeit wird Licht.' }),
-  ).toBeVisible();
-  await expect(page.locator('[data-position]')).toHaveCount(44);
+  await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
+  await expect(page.locator('[data-position]')).toHaveCount(63);
   await page.getByLabel('Darstellung').selectOption('dark');
   await page.evaluate(() => scrollTo(0, 0));
   await page.screenshot({
@@ -16,7 +14,7 @@ test('Login, twin, preview, profiles, mapping and backup', async ({
     fullPage: true,
   });
   await page.getByRole('button', { name: '12:34:56', exact: true }).click();
-  await expect(page.getByText('VORSCHAU', { exact: true })).toBeVisible();
+  await expect(page.getByText('Vorschau', { exact: true })).toBeVisible();
   await page.evaluate(() => scrollTo(0, 0));
   await page.screenshot({
     path: `../artifacts/${info.project.name}-preview-dark.png`,
@@ -31,7 +29,7 @@ test('Login, twin, preview, profiles, mapping and backup', async ({
   await page.getByRole('button', { name: 'Beleuchtung', exact: true }).click();
   await page
     .getByRole('button', {
-      name: info.project.name === 'desktop' ? 'Ocean Blue' : 'Christmas',
+      name: info.project.name === 'desktop' ? 'Ozeanblau' : 'Weihnachten',
       exact: true,
     })
     .click();
@@ -74,9 +72,7 @@ test('diagnostics, restore validation, conflicts and reconnect', async ({
   await page.goto('/');
   await page.getByLabel('Admin-Passwort').fill('Ephemeral-test-only-123');
   await page.getByRole('button', { name: 'Anmelden', exact: true }).click();
-  await expect(
-    page.getByRole('heading', { name: 'Zeit wird Licht.' }),
-  ).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
   await page
     .getByRole('button', { name: 'Diagnose', exact: true })
     .first()
@@ -125,7 +121,7 @@ test('diagnostics, restore validation, conflicts and reconnect', async ({
   await page.getByRole('button', { name: 'Speichern', exact: true }).click();
   await expect(page.getByRole('alert')).toContainText('revision conflict');
   await page.context().setOffline(true);
-  await expect(page.getByText(/Offline · letzter Frame/)).toBeVisible();
+  await expect(page.getByText(/Offline · letzter Empfang/)).toBeVisible();
   await page.context().setOffline(false);
-  await expect(page.getByText('● Verbunden', { exact: true })).toBeVisible();
+  await expect(page.getByText('Verbunden', { exact: true })).toBeVisible();
 });

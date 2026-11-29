@@ -2,7 +2,7 @@
   import { onMount } from 'svelte';
   import RheinturmView from './RheinturmView.svelte';
   import { api, clone, csrf, parseInstant } from './api';
-  import { tabs, modes, effects } from './labels';
+  import { tabs, modes, effects, stateName, positionName } from './labels';
   let config = $state<any>(null),
     draft = $state<any>(null),
     frame = $state<any>(null),
@@ -42,6 +42,14 @@
   let lastFrame = $state('');
   let mappingValid = $state(false);
   let wizard = $state(0);
+  const updateEvents: Record<string, string> = {
+    begin: 'Empfang starten',
+    complete: 'Empfang abschließen',
+    healthy: 'Start bestätigen',
+    boot_fail: 'Startfehler',
+    abort: 'Abbrechen',
+    invalid: 'Ungültige Datei',
+  };
   const steps = [
     'Boardprofil prüfen',
     'LED-Anzahl und Farbfolge',
@@ -194,19 +202,19 @@
     let p = clone(config.profiles[profile]);
     p.effect = 'solid';
     p.color = '#FFF2DC';
-    p.separatorColor = '#FFA500';
+    p.separatorColor = '#FF0000';
     if (name === 'Monochrom') p.separatorColor = p.color;
-    if (name === 'Daily Rainbow') p.effect = 'daily_rainbow';
-    if (name === 'Rainbow') p.effect = 'rainbow';
-    if (name === 'Gradient') {
+    if (name === 'Tagesregenbogen') p.effect = 'daily_rainbow';
+    if (name === 'Regenbogen') p.effect = 'rainbow';
+    if (name === 'Farbverlauf') {
       p.effect = 'gradient';
       p.endColor = '#1256A0';
     }
-    if (name === 'Ocean Blue') {
+    if (name === 'Ozeanblau') {
       p.color = '#288FCE';
       p.separatorColor = '#20DFBF';
     }
-    if (name === 'Christmas') {
+    if (name === 'Weihnachten') {
       p.color = '#FF3020';
       p.separatorColor = '#22BF40';
     }
@@ -285,19 +293,35 @@
 
 <svelte:head><meta name="theme-color" content="#111a1d" /></svelte:head>
 <header>
-  <a class="brand" href="/"
-    >R<span>│</span> RHEINTURM <small>LICHTZEITPEGEL</small></a
-  ><label class="theme"
+  {#if logged}
+    <nav aria-label="Hauptnavigation">
+      {#each tabs as item}<button
+          class:active={tab === item}
+          onclick={() => (tab = item)}>{item}</button
+        >{/each}
+    </nav>
+  {/if}
+  <label class="theme"
     >Darstellung <select bind:value={theme}
       ><option value="system">System</option><option value="dark">Dunkel</option
       ><option value="light">Hell</option></select
     ></label
   >
+  {#if logged}<div class="connection" class:offline={!online}>
+      <strong>{status?.simulator ? 'Simulator' : 'Hardware'}</strong>
+      <span
+        >{online ? 'Verbunden' : 'Offline · letzter Empfang ' + lastFrame}</span
+      >
+      <small
+        >{status?.simulator
+          ? 'Virtuelle Ausgabe'
+          : 'Ohne LED-Rückmeldung'}</small
+      >
+    </div>{/if}
 </header>
 {#if !logged}
   <main class="login">
-    <p class="eyebrow">LOKALES CONTROL CENTER</p>
-    <h1>{setup ? 'Willkommen am Turm.' : 'Willkommen zurück.'}</h1>
+    <h1>{setup ? 'Einrichtung' : 'Anmeldung'}</h1>
     <p>
       {setup
         ? 'Das gerätespezifische Setup-Geheimnis finden Sie im lokalen Terminal bzw. am USB-Seriellanschluss.'
@@ -332,24 +356,9 @@
     {#if error}<p role="alert" class="error">{error}</p>{/if}
   </main>
 {:else if draft}
-  <div class="sim-banner">
-    {status?.simulator
-      ? 'SIMULATOR · Virtuelle Ausgabe, keine physische Hardware verbunden'
-      : 'GERÄT · RGB-Befehle ohne physisches LED-Feedback'}<span
-      class:offline={!online}
-      >{online ? '● Verbunden' : '○ Offline · letzter Frame ' + lastFrame}</span
-    >
-  </div>
-  <nav aria-label="Hauptnavigation">
-    {#each tabs as item}<button
-        class:active={tab === item}
-        onclick={() => (tab = item)}>{item}</button
-      >{/each}
-  </nav>
   <main class="workspace">
     <section class="controls">
-      <p class="eyebrow">RHEINTURM / {tab.toUpperCase()}</p>
-      <h1>{tab === 'Dashboard' ? 'Zeit wird Licht.' : tab}</h1>
+      <h1>{tab}</h1>
       {#if error}<p role="alert" class="error">{error}</p>{/if}{#if notice}<p
           role="status"
           class="notice"
@@ -363,17 +372,13 @@
             onclick={() =>
               action(async () => {
                 await api('/diagnostics/heartbeat', 'POST', {});
-              })}>Lease erneuern</button
+              })}>Diagnose verlängern</button
           >
         </div>{/if}
       {#if tab === 'Dashboard'}
-        <p class="intro">
-          Der Düsseldorfer Lichtzeitpegel. Sechs Ziffern, 39 Leuchten und ein
-          besonderer Blick auf die Zeit.
-        </p>
         <div class="clock">{frame?.localTime || '--:--:--'}</div>
         <p class="muted">
-          {config.timezone} · {frame?.timeState} · {frame?.activeProfile ===
+          {config.timezone} · {stateName(frame?.timeState)} · {frame?.activeProfile ===
           'day'
             ? 'Tagprofil'
             : 'Nachtprofil'}
@@ -413,13 +418,10 @@
           </p>
         </div>
         <article>
-          <h2>Virtuell ausprobieren</h2>
-          <p>
-            Vorschau aus dem C++-Kern. Verändert weder Systemzeit noch
-            LED-Ausgabe.
-          </p>
+          <h2>Zeitvorschau</h2>
+          <p>Die Vorschau verändert weder Systemzeit noch LED-Ausgabe.</p>
           <label
-            >UTC-Instant mit eindeutigem Offset<input
+            >UTC-Zeit mit eindeutigem Offset<input
               bind:value={previewTime}
               aria-label="Vorschauzeit"
             /></label
@@ -470,19 +472,19 @@
           ></label
         >
         <div class="two">
-          {#each [['color', 'Zeitleuchten'], ['separatorColor', 'Trennringe'], ['endColor', 'Verlaufsende']] as [key, label]}<label
-              >{label}
-              <div class="color">
-                <input
-                  type="color"
-                  bind:value={draft.profiles[profile][key]}
-                /><input
-                  aria-label={label + ' Hex'}
-                  bind:value={draft.profiles[profile][key]}
-                  pattern="#[0-9a-fA-F]{6}"
-                />
-              </div></label
-            >{/each}
+          {#each [['color', 'Zeitleuchten'], ['separatorColor', 'Trennringe'], ['endColor', 'Verlaufsende']] as [key, label]}{#if key === 'separatorColor' ? draft.mapping.positions.some((p: any) => p.role === 'separator' && !p.color) : key === 'endColor' ? draft.profiles[profile].effect === 'gradient' : ['solid', 'gradient'].includes(draft.profiles[profile].effect)}<label
+                >{label}
+                <div class="color">
+                  <input
+                    type="color"
+                    bind:value={draft.profiles[profile][key]}
+                  /><input
+                    aria-label={label + ' Hex'}
+                    bind:value={draft.profiles[profile][key]}
+                    pattern="#[0-9a-fA-F]{6}"
+                  />
+                </div></label
+              >{/if}{/each}
         </div>
         <label
           >Helligkeit · {draft.profiles[profile].brightness} %<input
@@ -491,38 +493,71 @@
             max="100"
             bind:value={draft.profiles[profile].brightness}
           /></label
-        ><label
-          >Trennring-Helligkeit · {draft.profiles[profile].separatorBrightness} %<input
-            type="range"
-            min="0"
-            max="100"
-            bind:value={draft.profiles[profile].separatorBrightness}
-          /></label
-        >
+        >{#if draft.mapping.positions.some((p: any) => p.role === 'separator' && p.brightness === undefined)}<label
+            >Trennring-Helligkeit · {draft.profiles[profile]
+              .separatorBrightness} %<input
+              type="range"
+              min="0"
+              max="100"
+              bind:value={draft.profiles[profile].separatorBrightness}
+            /></label
+          >{/if}
         <div class="two">
-          {#each [['speed', 'Geschwindigkeit', 0, 1, 0.01], ['spread', 'Räumlicher Hue-Abstand', 0, 1, 0.01], ['saturation', 'Sättigung', 0, 1, 0.01], ['hue', 'Start-Hue', 0, 360, 1], ['dailyStep', 'Hue je Kalendertag', 0, 360, 1], ['transitionMs', 'Übergang in ms', 0, 5000, 100], ['direction', 'Richtung', -1, 1, 2]] as [key, label, min, max, step]}<label
-              >{label}<input
-                type="number"
-                min={Number(min)}
-                max={Number(max)}
-                step={Number(step)}
-                bind:value={draft.profiles[profile][key]}
-              /></label
-            >{/each}
+          {#each [['speed', 'Geschwindigkeit', 0, 1, 0.01], ['spread', 'Räumlicher Farbtonabstand', 0, 1, 0.01], ['saturation', 'Sättigung', 0, 1, 0.01], ['hue', 'Startfarbton', 0, 360, 1], ['dailyStep', 'Farbton je Kalendertag', 0, 360, 1], ['transitionMs', 'Übergang in ms', 0, 5000, 100], ['direction', 'Richtung', -1, 1, 2]] as [key, label, min, max, step]}{#if key === 'transitionMs' || (['rainbow', 'daily_rainbow'].includes(draft.profiles[profile].effect) && (['saturation', 'hue'].includes(String(key)) || (key === 'dailyStep' ? draft.profiles[profile].effect === 'daily_rainbow' : draft.profiles[profile].effect === 'rainbow')))}<label
+                >{label}<input
+                  type="number"
+                  min={Number(min)}
+                  max={Number(max)}
+                  step={Number(step)}
+                  bind:value={draft.profiles[profile][key]}
+                /></label
+              >{/if}{/each}
         </div>
         <label
           ><input type="checkbox" bind:checked={draft.profiles[profile].off} /> Profil
           ausschalten</label
         >
         <article>
+          <h2>Ringe und Antennenfeuer</h2>
+          {#each draft.mapping.positions.filter( (p: any) => ['separator', 'beacon'].includes(p.role), ) as p}
+            <div class="two">
+              <label
+                ><input
+                  type="checkbox"
+                  checked={p.enabled !== false}
+                  onchange={(e) => (p.enabled = e.currentTarget.checked)}
+                />{positionName(p)}</label
+              >
+              <label
+                >Farbe<input
+                  type="color"
+                  value={p.color || draft.profiles[profile].separatorColor}
+                  onchange={(e) => (p.color = e.currentTarget.value)}
+                /></label
+              >
+              <label
+                >Eigene Helligkeit in %<input
+                  type="number"
+                  min="0"
+                  max="100"
+                  value={p.brightness ??
+                    draft.profiles[profile].separatorBrightness}
+                  onchange={(e) =>
+                    (p.brightness = Number(e.currentTarget.value))}
+                /></label
+              >
+            </div>
+          {/each}
+        </article>
+        <article>
           <h2>Vorlagen</h2>
           <div class="preset-grid">
-            {#each ['Original-inspiriert', 'Monochrom', 'Daily Rainbow', 'Rainbow', 'Gradient', 'Ocean Blue', 'Christmas'] as name}<button
+            {#each ['Original-inspiriert', 'Monochrom', 'Tagesregenbogen', 'Regenbogen', 'Farbverlauf', 'Ozeanblau', 'Weihnachten'] as name}<button
                 onclick={() => preset(name)}>{name}</button
               >{/each}
           </div>
           <label
-            >Eigenes Preset<input
+            >Eigene Vorlage<input
               bind:value={presetName}
               maxlength="64"
             /></label
@@ -536,7 +571,7 @@
                 });
                 presetName = '';
               }
-            }}>Preset im Entwurf speichern</button
+            }}>Vorlage im Entwurf speichern</button
           >{#each draft.presets as p, i}<div class="buttons">
               <input aria-label="Presetname" bind:value={p.name} /><button
                 onclick={() => (draft.profiles[profile] = clone(p.profile))}
@@ -557,9 +592,6 @@
           >Entwurf virtuell ansehen</button
         >
       {:else if tab === 'Zeit & Automatik'}
-        <p class="intro">
-          Lokale Uhrzeit, automatisch mit Sommer- und Winterzeit.
-        </p>
         <label
           >Zeitzone<select bind:value={draft.timezone}
             >{#each ['Europe/Berlin', 'UTC', 'Europe/London', 'America/New_York', 'Asia/Tokyo'] as z}<option
@@ -576,7 +608,7 @@
             })}>Jetzt synchronisieren</button
         >
         <p>
-          Zeitquelle: {frame?.timeState} · Letzter Sync: {status?.lastSync ||
+          Zeitquelle: {stateName(frame?.timeState)} · Letzter Zeitabgleich: {status?.lastSync ||
             'Keiner'}
         </p>
         <div class="two">
@@ -628,7 +660,7 @@
           <h2>Inbetriebnahme · {wizard + 1} / {steps.length}</h2>
           <p>{steps[wizard]}</p>
           <p>
-            Referenz: ESP32-S3 · 8 MiB · GPIO 48 vorläufig · RMT/DMA · WS2812.
+            Referenz: ESP32-S3 · 8 MiB · GPIO 48 vorläufig · RMT/DMA · PL9823.
             Reale Versorgung und Signalqualität messen.
           </p>
           <div class="buttons">
@@ -729,7 +761,7 @@
         <details>
           <summary>Positionen und Ringpixel bearbeiten</summary
           >{#each draft.mapping.positions as p}<div class="mapping-row">
-              <strong>{p.id}</strong><label
+              <strong>{positionName(p)} · {p.id}</strong><label
                 >Physische Indizes (Komma oder Bereich)<input
                   value={p.ledIndices.join(',')}
                   onchange={(e) => {
@@ -814,8 +846,12 @@
               >{status?.simulator ? 'Virtueller Adapter' : 'RMT / DMA'}</strong
             >
           </p>
-          <p>Uptime <strong>{Math.floor(status?.uptime || 0)} s</strong></p>
-          <p>OTA <strong>{status?.update?.state}</strong></p>
+          <p>Laufzeit <strong>{Math.floor(status?.uptime || 0)} s</strong></p>
+          <p>
+            Firmwareaktualisierung <strong
+              >{stateName(status?.update?.state)}</strong
+            >
+          </p>
         </div>
         <label>Hostname<input bind:value={draft.hostname} /></label>
         {#each status?.warnings || [] as warning}<p class="error" role="alert">
@@ -826,10 +862,16 @@
           onclick={() =>
             action(async () => {
               const r = await api('/network/scan', 'POST', {});
-              notice = JSON.stringify(r);
+              notice =
+                (r.scanning ? 'Suche läuft. ' : '') +
+                (r.networks?.length
+                  ? r.networks
+                      .map((n: any) => n.ssid || 'Verborgenes Netz')
+                      .join(', ')
+                  : 'Noch keine Netze gefunden.');
             })}>Netze suchen</button
         ><label>SSID (auch verborgen)<input bind:value={ssid} /></label><label
-          >WLAN-Passphrase<input
+          >WLAN-Passwort<input
             type="password"
             bind:value={wifiPassword}
           /></label
@@ -862,11 +904,12 @@
                   'POST',
                   JSON.parse(restoreText),
                 );
-                notice = 'Dry-Run gültig. Hardwarefreigabe wird zurückgesetzt.';
+                notice =
+                  'Vorabprüfung erfolgreich. Hardwarefreigabe wird zurückgesetzt.';
               })}>Import prüfen</button
           >{#if restoreCheck}<p>
               Revision {restoreCheck.beforeRevision} → Import. Hardwareänderung:
-              {String(restoreCheck.hardwareReconfirmation)}
+              {restoreCheck.hardwareReconfirmation ? 'Ja' : 'Nein'}
             </p>
             <button
               onclick={() =>
@@ -886,7 +929,7 @@
             geprüft werden.
           </p>
           <label
-            >App-Image (.bin)<input
+            >Firmware-Datei (.bin)<input
               type="file"
               accept=".bin"
               onchange={(e) =>
@@ -908,7 +951,7 @@
                   if (!r.ok) throw new Error(await r.text());
                   notice = 'Image validiert, Neustart ausstehend.';
                 }
-              })}>Image hochladen</button
+              })}>Firmware hochladen</button
           >{#if status?.simulator}<p>Simulator: kein Flash verfügbar.</p>
             <div class="buttons">
               {#each ['begin', 'complete', 'healthy', 'boot_fail', 'abort', 'invalid'] as event}<button
@@ -916,7 +959,7 @@
                     action(async () => {
                       await api('/sim/update', 'POST', { event });
                       status = await api('/status');
-                    })}>{event}</button
+                    })}>{updateEvents[event]}</button
                 >{/each}
             </div>{/if}
         </article>
@@ -954,13 +997,13 @@
           ><button onclick={() => action(() => system('/network/reset'))}
             >WLAN zurücksetzen</button
           ><button onclick={() => action(() => system('/update/rollback'))}
-            >Vorheriges gültiges Image</button
+            >Vorherige gültige Firmware</button
           ><button onclick={() => action(() => system('/system/config-reset'))}
             >Konfiguration zurücksetzen</button
           ><button
             class="danger"
             onclick={() => action(() => system('/system/factory-reset'))}
-            >Factory-Reset</button
+            >Werkseinstellungen</button
           ><button
             onclick={() =>
               action(async () => {
@@ -988,18 +1031,29 @@
     </section>
     <aside class="twin">
       <div class="twin-head">
-        <span class="eyebrow">DIGITALER ZWILLING</span><span class="badge"
+        <span>Digitaler Zwilling</span><span class="badge"
           >{preview
-            ? 'VORSCHAU'
+            ? 'Vorschau'
             : frame?.diagnosticState
-              ? 'DIAGNOSE'
-              : 'LIVE'}</span
+              ? 'Diagnose'
+              : 'Live'}</span
         >
       </div>
+      {#if (preview ? draft.mapping : config.mapping).schemaVersion === 1}<p
+          class="muted"
+        >
+          Altbestand: individuelles Mapping. Für den 75-LED-Aufbau
+          Referenzprofil laden und neu zuordnen.
+        </p>{:else if draft.mapping.provisional}<p class="muted">
+          Vorläufiges Mapping · Montagezuordnung ausstehend
+        </p>{/if}
       <RheinturmView
-        mapping={preview ? draft.mapping : config.mapping}
+        mapping={preview || tab === 'Diagnose' ? draft.mapping : config.mapping}
         frame={preview ||
-          (frame?.mappingRevision === config.revision ? frame : null)}
+          (frame?.mappingRevision === config.revision &&
+          JSON.stringify(draft.mapping) === JSON.stringify(config.mapping)
+            ? frame
+            : null)}
         technical={tab === 'Diagnose'}
         onselect={(p) => {
           selected = p;
@@ -1019,5 +1073,5 @@
   </main>
 {/if}
 <footer>
-  RHEINTURM <span>LOKAL. AUTONOM. LICHTZEIT.</span> v{__APP_VERSION__} RC
+  Version {__APP_VERSION__} · Release Candidate · Hardwareabnahme ausstehend
 </footer>

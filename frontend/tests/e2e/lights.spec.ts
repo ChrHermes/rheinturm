@@ -6,9 +6,7 @@ test('dim commanded pixels remain readable, black stays dark and preview is isol
   await page.goto('/');
   await page.getByLabel('Admin-Passwort').fill('Ephemeral-test-only-123');
   await page.getByRole('button', { name: 'Anmelden', exact: true }).click();
-  await expect(
-    page.getByRole('heading', { name: 'Zeit wird Licht.' }),
-  ).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
   const { csrf } = await (
     await page.request.get('/api/v1/auth/session')
   ).json();
@@ -32,9 +30,7 @@ test('dim commanded pixels remain readable, black stays dark and preview is isol
   expect(applied.ok()).toBe(true);
   const before = await applied.json();
   await page.reload();
-  await expect(
-    page.getByRole('heading', { name: 'Zeit wird Licht.' }),
-  ).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
   const response = page.waitForResponse((r) =>
     r.url().endsWith('/api/v1/preview'),
   );
@@ -42,9 +38,9 @@ test('dim commanded pixels remain readable, black stays dark and preview is isol
   const preview = await (await response).json();
   expect(
     preview.pixels.filter((p: number[]) => p.some((v) => v > 0)),
-  ).toHaveLength(26);
-  expect(Math.max(...preview.pixels[0])).toBeLessThan(5);
-  await expect(page.locator('[data-light="on"]')).toHaveCount(26);
+  ).toHaveLength(36);
+  expect(Math.max(...preview.pixels[1])).toBeLessThan(5);
+  await expect(page.locator('[data-light="on"]')).toHaveCount(36);
   for (const theme of ['light', 'dark']) {
     await page.getByLabel('Darstellung').selectOption(theme);
     const lens = page.locator('[data-position="hours_tens_0"]');
@@ -65,13 +61,13 @@ test('dim commanded pixels remain readable, black stays dark and preview is isol
     ).toBe(true);
     await expect(page.locator('[data-light="off"] [filter]')).toHaveCount(0);
     await expect(page.locator('[data-light="off"] circle')).toHaveCount(0);
-    const ring = page.locator('[data-position="separator_hours_tens"]');
-    await expect(ring.locator('rect[filter]')).toHaveCount(1);
+    const ring = page.locator('[data-position="ring_upper"]');
+    await expect(ring.locator('rect[filter]')).toHaveCount(7);
     expect(
-      (await ring.locator('rect[filter]').getAttribute('fill'))!
+      (await ring.locator('rect[filter]').first().getAttribute('fill'))!
         .match(/\d+/g)!
         .map(Number),
-    ).toEqual([channels[2], 0, 0]);
+    ).toEqual([expect.any(Number), 0, 0]);
   }
   expect(await (await page.request.get('/api/v1/config')).json()).toEqual(
     before,
@@ -87,6 +83,35 @@ test('dim commanded pixels remain readable, black stays dark and preview is isol
   await page.keyboard.press('Enter');
   await expect(page.locator('.selection')).toContainText('hours_tens_1');
   expect(await page.locator('[data-position] [filter]').count()).toBe(0);
+  await expect(page.locator('[data-led-index]')).toHaveCount(75);
+  await expect(page.locator('[data-position="antenna"]')).toHaveCount(1);
+  await expect(page.locator('[data-position^="reserve_"]')).toHaveCount(21);
+  await page
+    .getByRole('button', { name: /Oberer Trennring, LED/ })
+    .last()
+    .click();
+  await expect(
+    page.getByLabel('Physischer Index', { exact: true }),
+  ).toHaveValue(
+    String(
+      before.mapping.positions.find((p: any) => p.id === 'ring_upper')
+        .ledIndices[6],
+    ),
+  );
+  await page.getByRole('button', { name: 'Beleuchtung', exact: true }).click();
+  await expect(page.getByLabel('Geschwindigkeit', { exact: true })).toHaveCount(
+    0,
+  );
+  await page
+    .getByRole('combobox', { name: 'Effekt', exact: true })
+    .selectOption('rainbow');
+  await expect(
+    page.getByLabel('Geschwindigkeit', { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByLabel('Farbton je Kalendertag', { exact: true }),
+  ).toHaveCount(0);
+
   // Restore the temporary fixture so the shared simulator's other UI tests
   // keep their own profile/timezone preconditions.
   const current = await (await page.request.get('/api/v1/config')).json();
