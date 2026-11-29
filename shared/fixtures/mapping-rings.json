@@ -1,0 +1,451 @@
+{
+  "schemaVersion": 1,
+  "ledCount": 49,
+  "positions": [
+    {
+      "id": "hours_tens_0",
+      "role": "clock",
+      "group": "hours_tens",
+      "rank": 0,
+      "ledIndices": [
+        0
+      ],
+      "y": 0.0
+    },
+    {
+      "id": "hours_tens_1",
+      "role": "clock",
+      "group": "hours_tens",
+      "rank": 1,
+      "ledIndices": [
+        1
+      ],
+      "y": 0.023255813953488372
+    },
+    {
+      "id": "separator_hours_tens",
+      "role": "separator",
+      "boundary": "hours_tens",
+      "signal": "none",
+      "ledIndices": [
+        2,
+        44
+      ],
+      "y": 0.046511627906976744
+    },
+    {
+      "id": "hours_ones_0",
+      "role": "clock",
+      "group": "hours_ones",
+      "rank": 0,
+      "ledIndices": [
+        3
+      ],
+      "y": 0.06976744186046512
+    },
+    {
+      "id": "hours_ones_1",
+      "role": "clock",
+      "group": "hours_ones",
+      "rank": 1,
+      "ledIndices": [
+        4
+      ],
+      "y": 0.09302325581395349
+    },
+    {
+      "id": "hours_ones_2",
+      "role": "clock",
+      "group": "hours_ones",
+      "rank": 2,
+      "ledIndices": [
+        5
+      ],
+      "y": 0.11627906976744186
+    },
+    {
+      "id": "hours_ones_3",
+      "role": "clock",
+      "group": "hours_ones",
+      "rank": 3,
+      "ledIndices": [
+        6
+      ],
+      "y": 0.13953488372093023
+    },
+    {
+      "id": "hours_ones_4",
+      "role": "clock",
+      "group": "hours_ones",
+      "rank": 4,
+      "ledIndices": [
+        7
+      ],
+      "y": 0.16279069767441862
+    },
+    {
+      "id": "hours_ones_5",
+      "role": "clock",
+      "group": "hours_ones",
+      "rank": 5,
+      "ledIndices": [
+        8
+      ],
+      "y": 0.18604651162790697
+    },
+    {
+      "id": "hours_ones_6",
+      "role": "clock",
+      "group": "hours_ones",
+      "rank": 6,
+      "ledIndices": [
+        9
+      ],
+      "y": 0.20930232558139536
+    },
+    {
+      "id": "hours_ones_7",
+      "role": "clock",
+      "group": "hours_ones",
+      "rank": 7,
+      "ledIndices": [
+        10
+      ],
+      "y": 0.23255813953488372
+    },
+    {
+      "id": "hours_ones_8",
+      "role": "clock",
+      "group": "hours_ones",
+      "rank": 8,
+      "ledIndices": [
+        11
+      ],
+      "y": 0.2558139534883721
+    },
+    {
+      "id": "separator_hours_ones",
+      "role": "separator",
+      "boundary": "hours_ones",
+      "signal": "none",
+      "ledIndices": [
+        12,
+        45
+      ],
+      "y": 0.27906976744186046
+    },
+    {
+      "id": "minutes_tens_0",
+      "role": "clock",
+      "group": "minutes_tens",
+      "rank": 0,
+      "ledIndices": [
+        13
+      ],
+      "y": 0.3023255813953488
+    },
+    {
+      "id": "minutes_tens_1",
+      "role": "clock",
+      "group": "minutes_tens",
+      "rank": 1,
+      "ledIndices": [
+        14
+      ],
+      "y": 0.32558139534883723
+    },
+    {
+      "id": "minutes_tens_2",
+      "role": "clock",
+      "group": "minutes_tens",
+      "rank": 2,
+      "ledIndices": [
+        15
+      ],
+      "y": 0.3488372093023256
+    },
+    {
+      "id": "minutes_tens_3",
+      "role": "clock",
+      "group": "minutes_tens",
+      "rank": 3,
+      "ledIndices": [
+        16
+      ],
+      "y": 0.37209302325581395
+    },
+    {
+      "id": "minutes_tens_4",
+      "role": "clock",
+      "group": "minutes_tens",
+      "rank": 4,
+      "ledIndices": [
+        17
+      ],
+      "y": 0.3953488372093023
+    },
+    {
+      "id": "separator_minutes_tens",
+      "role": "separator",
+      "boundary": "minutes_tens",
+      "signal": "none",
+      "ledIndices": [
+        18,
+        46
+      ],
+      "y": 0.4186046511627907
+    },
+    {
+      "id": "minutes_ones_0",
+      "role": "clock",
+      "group": "minutes_ones",
+      "rank": 0,
+      "ledIndices": [
+        19
+      ],
+      "y": 0.4418604651162791
+    },
+    {
+      "id": "minutes_ones_1",
+      "role": "clock",
+      "group": "minutes_ones",
+      "rank": 1,
+      "ledIndices": [
+        20
+      ],
+      "y": 0.46511627906976744
+    },
+    {
+      "id": "minutes_ones_2",
+      "role": "clock",
+      "group": "minutes_ones",
+      "rank": 2,
+      "ledIndices": [
+        21
+      ],
+      "y": 0.4883720930232558
+    },
+    {
+      "id": "minutes_ones_3",
+      "role": "clock",
+      "group": "minutes_ones",
+      "rank": 3,
+      "ledIndices": [
+        22
+      ],
+      "y": 0.5116279069767442
+    },
+    {
+      "id": "minutes_ones_4",
+      "role": "clock",
+      "group": "minutes_ones",
+      "rank": 4,
+      "ledIndices": [
+        23
+      ],
+      "y": 0.5348837209302325
+    },
+    {
+      "id": "minutes_ones_5",
+      "role": "clock",
+      "group": "minutes_ones",
+      "rank": 5,
+      "ledIndices": [
+        24
+      ],
+      "y": 0.5581395348837209
+    },
+    {
+      "id": "minutes_ones_6",
+      "role": "clock",
+      "group": "minutes_ones",
+      "rank": 6,
+      "ledIndices": [
+        25
+      ],
+      "y": 0.5813953488372093
+    },
+    {
+      "id": "minutes_ones_7",
+      "role": "clock",
+      "group": "minutes_ones",
+      "rank": 7,
+      "ledIndices": [
+        26
+      ],
+      "y": 0.6046511627906976
+    },
+    {
+      "id": "minutes_ones_8",
+      "role": "clock",
+      "group": "minutes_ones",
+      "rank": 8,
+      "ledIndices": [
+        27
+      ],
+      "y": 0.627906976744186
+    },
+    {
+      "id": "separator_minutes_ones",
+      "role": "separator",
+      "boundary": "minutes_ones",
+      "signal": "none",
+      "ledIndices": [
+        28,
+        47
+      ],
+      "y": 0.6511627906976745
+    },
+    {
+      "id": "seconds_tens_0",
+      "role": "clock",
+      "group": "seconds_tens",
+      "rank": 0,
+      "ledIndices": [
+        29
+      ],
+      "y": 0.6744186046511628
+    },
+    {
+      "id": "seconds_tens_1",
+      "role": "clock",
+      "group": "seconds_tens",
+      "rank": 1,
+      "ledIndices": [
+        30
+      ],
+      "y": 0.6976744186046512
+    },
+    {
+      "id": "seconds_tens_2",
+      "role": "clock",
+      "group": "seconds_tens",
+      "rank": 2,
+      "ledIndices": [
+        31
+      ],
+      "y": 0.7209302325581395
+    },
+    {
+      "id": "seconds_tens_3",
+      "role": "clock",
+      "group": "seconds_tens",
+      "rank": 3,
+      "ledIndices": [
+        32
+      ],
+      "y": 0.7441860465116279
+    },
+    {
+      "id": "seconds_tens_4",
+      "role": "clock",
+      "group": "seconds_tens",
+      "rank": 4,
+      "ledIndices": [
+        33
+      ],
+      "y": 0.7674418604651163
+    },
+    {
+      "id": "separator_seconds_tens",
+      "role": "separator",
+      "boundary": "seconds_tens",
+      "signal": "none",
+      "ledIndices": [
+        34,
+        48
+      ],
+      "y": 0.7906976744186046
+    },
+    {
+      "id": "seconds_ones_0",
+      "role": "clock",
+      "group": "seconds_ones",
+      "rank": 0,
+      "ledIndices": [
+        35
+      ],
+      "y": 0.813953488372093
+    },
+    {
+      "id": "seconds_ones_1",
+      "role": "clock",
+      "group": "seconds_ones",
+      "rank": 1,
+      "ledIndices": [
+        36
+      ],
+      "y": 0.8372093023255814
+    },
+    {
+      "id": "seconds_ones_2",
+      "role": "clock",
+      "group": "seconds_ones",
+      "rank": 2,
+      "ledIndices": [
+        37
+      ],
+      "y": 0.8604651162790697
+    },
+    {
+      "id": "seconds_ones_3",
+      "role": "clock",
+      "group": "seconds_ones",
+      "rank": 3,
+      "ledIndices": [
+        38
+      ],
+      "y": 0.8837209302325582
+    },
+    {
+      "id": "seconds_ones_4",
+      "role": "clock",
+      "group": "seconds_ones",
+      "rank": 4,
+      "ledIndices": [
+        39
+      ],
+      "y": 0.9069767441860465
+    },
+    {
+      "id": "seconds_ones_5",
+      "role": "clock",
+      "group": "seconds_ones",
+      "rank": 5,
+      "ledIndices": [
+        40
+      ],
+      "y": 0.9302325581395349
+    },
+    {
+      "id": "seconds_ones_6",
+      "role": "clock",
+      "group": "seconds_ones",
+      "rank": 6,
+      "ledIndices": [
+        41
+      ],
+      "y": 0.9534883720930233
+    },
+    {
+      "id": "seconds_ones_7",
+      "role": "clock",
+      "group": "seconds_ones",
+      "rank": 7,
+      "ledIndices": [
+        42
+      ],
+      "y": 0.9767441860465116
+    },
+    {
+      "id": "seconds_ones_8",
+      "role": "clock",
+      "group": "seconds_ones",
+      "rank": 8,
+      "ledIndices": [
+        43
+      ],
+      "y": 1.0
+    }
+  ]
+}

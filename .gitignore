@@ -1,0 +1,12 @@
+.tools/
+build/
+node_modules/
+dist/
+firmware/sdkconfig
+firmware/managed_components/
+artifacts/
+*.store*
+.DS_Store
+firmware/main/assets.hpp
+frontend/test-results/
+frontend/playwright-report/
