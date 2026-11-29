@@ -91,6 +91,7 @@
     stream?.close();
     stream = new EventSource('/api/v1/events');
     stream.addEventListener('frame', (e) => {
+      if (!navigator.onLine) return;
       frame = JSON.parse(e.data);
       online = true;
       lastFrame = new Date().toLocaleTimeString('de-DE');
@@ -233,6 +234,16 @@
     }
   }
   onMount(() => {
+    const offline = () => {
+      online = false;
+      stream?.close();
+      fallback();
+    };
+    const reconnect = () => {
+      if (logged) connect();
+    };
+    window.addEventListener('offline', offline);
+    window.addEventListener('online', reconnect);
     const playback = setInterval(async () => {
       if (!previewRunning || !logged || previewBusy) return;
       previewBusy = true;
@@ -261,6 +272,8 @@
     });
     return () => {
       clearInterval(playback);
+      window.removeEventListener('offline', offline);
+      window.removeEventListener('online', reconnect);
       stream?.close();
       if (poll) clearTimeout(poll);
     };
@@ -805,6 +818,9 @@
           <p>OTA <strong>{status?.update?.state}</strong></p>
         </div>
         <label>Hostname<input bind:value={draft.hostname} /></label>
+        {#each status?.warnings || [] as warning}<p class="error" role="alert">
+            {warning}
+          </p>{/each}
         <h2>WLAN</h2>
         <button
           onclick={() =>

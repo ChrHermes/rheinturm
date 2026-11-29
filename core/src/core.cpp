@@ -286,7 +286,9 @@ J render(const J &c, int64_t utc, double mono, bool valid, const J &d) {
     J safe = c;
     safe["profiles"]["day"]["brightness"] = 8;
     safe["profiles"]["night"]["brightness"] = 8;
-    return render(safe, d.at("timestampUtc"), mono, true, J::object());
+    auto timed = render(safe, d.at("timestampUtc"), mono, true, J::object());
+    timed["diagnosticState"] = d;
+    return timed;
   }
   for (auto &pos : c["mapping"]["positions"]) {
     std::string role = pos["role"];
@@ -342,7 +344,11 @@ J render(const J &c, int64_t utc, double mono, bool valid, const J &d) {
     std::string type = d.value("type", "locator");
     int selected = d.value("index", 0);
     if (type == "chase")
-      selected = int(mono * d.value("speed", 2.0)) % count;
+      selected = ((int((mono - d.value("startedMono", 0.0)) * d.value("speed", 2.0)) *
+                   d.value("direction", 1)) %
+                      count +
+                  count) %
+                 count;
     RGB col = rgb(d.value("color", std::string("#FF3000")));
     for (int i = 0; i < count; i++) {
       bool on = (type == "locator" || type == "chase")
@@ -351,7 +357,11 @@ J render(const J &c, int64_t utc, double mono, bool valid, const J &d) {
       if (type == "group")
         for (auto &pos : c["mapping"]["positions"])
           if (pos.value("group", std::string("")) == d.value("group", std::string("")) ||
-              pos["id"] == d.value("group", std::string("")))
+              pos["id"] == d.value("group", std::string("")) ||
+              pos["role"] == d.value("group", std::string("")) ||
+              (!d.value("group", std::string()).empty() &&
+               pos.value("group", std::string()).rfind(d.value("group", std::string()) + "_", 0) ==
+                   0))
             for (int x : pos["ledIndices"])
               if (x == i)
                 on = true;
@@ -481,6 +491,18 @@ void Controller::startDiagnostic(J d, double mono) {
     int64_t t = d.at("timestampUtc");
     require(t >= 1577836800 && t <= 4102444800LL, "UTC range");
   }
+  if (type == "group") {
+    auto group = d.at("group").get<std::string>();
+    bool found = group == "hours" || group == "minutes" || group == "seconds" ||
+                 group == "separator" || group == "auxiliary";
+    for (auto &p : config["mapping"]["positions"])
+      if (p["id"] == group || p.value("group", std::string()) == group)
+        found = true;
+    require(found, "diagnostic group");
+  }
+  number(d.value("speed", J(2.0)), 0.1, 20);
+  require(d.value("direction", 1) == 1 || d.value("direction", 1) == -1, "diagnostic direction");
+  d["startedMono"] = mono;
   diagnostic = d;
   diagnosticUntil = mono + duration;
   leaseUntil = mono + 10;

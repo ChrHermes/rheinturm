@@ -15,6 +15,7 @@ class Service {
 public:
   Controller engine;
   J credentials = J::object();
+  J warnings = J::array();
   std::string setupSecret;
   Session session;
   double blockedUntil = 0;

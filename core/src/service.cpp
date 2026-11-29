@@ -76,6 +76,16 @@ Reply Service::handle(std::string method, std::string path, J b, std::string coo
     check(authorized(cookie, mono), 401, "authentication required");
     if (write)
       check(csrf == session.csrf, 403, "CSRF token");
+    if (path == "/system/config-reset") {
+      check(method == "POST", 405, "method not allowed");
+      check(b.value("confirmed", false) &&
+                kdf(b.value("password", std::string()), credentials["salt"]) ==
+                    credentials["hash"].get<std::string>(),
+            403, "password confirmation");
+      auto next = defaults();
+      next["revision"] = engine.config["revision"];
+      return {200, engine.apply(next, engine.config["revision"])};
+    }
     if (path == "/auth/session")
       return {200, {{"csrf", session.csrf}}};
     if (path == "/auth/logout") {
@@ -108,6 +118,7 @@ Reply Service::handle(std::string method, std::string path, J b, std::string coo
               {{"version", version},
                {"simulator", simulator},
                {"uptime", mono},
+               {"warnings", warnings},
                {"timeState", engine.timeState},
                {"lastSync", engine.lastSync},
                {"hardwareFeedback", false},
@@ -118,6 +129,8 @@ Reply Service::handle(std::string method, std::string path, J b, std::string coo
       return {200, engine.preview(b, mono)};
     if (path == "/config" && method == "GET")
       return {200, engine.config};
+    if (path == "/mapping/reference" && method == "GET")
+      return {200, defaultMapping()};
     if (path == "/mapping" && method == "GET")
       return {200, engine.config["mapping"]};
     if (path == "/backup")
@@ -127,6 +140,14 @@ Reply Service::handle(std::string method, std::string path, J b, std::string coo
                {"exportedUtc", engine.timeState == "unsynced" ? J(nullptr) : J(utc)},
                {"config", engine.config},
                {"credentialsIncluded", false}}};
+    if (path == "/restore" || path == "/restore/validate") {
+      check(b.value("schemaVersion", 0) == 1, 422, "unsupported backup schema");
+      for (auto it = b.begin(); it != b.end(); ++it)
+        check(it.key() == "schemaVersion" || it.key() == "firmwareVersion" ||
+                  it.key() == "exportedUtc" || it.key() == "config" ||
+                  it.key() == "credentialsIncluded" || it.key() == "confirmed",
+              422, "unknown backup field");
+    }
     if (path == "/config/validate" || path == "/restore/validate") {
       J c = path == "/restore/validate" ? b.at("config") : b;
       validate(c);
@@ -139,7 +160,8 @@ Reply Service::handle(std::string method, std::string path, J b, std::string coo
     }
     if ((path == "/config" && method == "PUT") || path == "/restore" ||
         (path == "/mapping" && method == "PUT")) {
-      check(update["state"] == "idle" || update["state"] == "failed", 409, "update busy");
+      check(update["state"] != "receiving" && update["state"] != "pending_verification", 409,
+            "update busy");
       J c = path == "/restore" ? b.at("config") : b;
       if (path == "/restore") {
         check(b.value("confirmed", false), 400, "restore confirmation");

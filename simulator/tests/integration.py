@@ -28,10 +28,30 @@ class Api(unittest.TestCase):
  def test_preview_no_side_effect(self):
   _,c=self.req('/config');_,f=self.req('/preview','POST',{'timestampUtc':1795955696});self.assertTrue(f['preview']);self.assertEqual(self.req('/config')[1],c)
   self.assertEqual(self.req('/preview','POST',{'timestampUtc':0})[0],422)
+ def test_future_backup_rejected(self):
+  _,backup=self.req('/backup');backup['schemaVersion']=99;self.assertEqual(self.req('/restore/validate','POST',backup)[0],422)
  def test_secret_free_backup(self):
   _,b=self.req('/backup');text=json.dumps(b);self.assertFalse(b['credentialsIncluded']);self.assertNotIn('Ephemeral',text);self.assertNotIn('salt',text);self.assertNotIn('hash',text)
  def test_storage_failure(self):
   _,c=self.req('/config');self.req('/sim/fault','POST',{'storage':True});self.assertEqual(self.req('/config','PUT',c)[0],503);self.assertEqual(self.req('/config')[1],c);self.req('/sim/fault','POST',{'storage':False})
+ def test_network_time_states(self):
+  self.assertEqual(self.req('/time/sync','POST',{})[0],503)
+  self.assertTrue(self.req('/network/configure','POST',{'ssid':'Test network','password':'test-only'})[1]['simulation'])
+  self.assertEqual(self.req('/time/sync','POST',{})[1]['state'],'synced')
+  self.req('/sim/ntp','POST',{'available':False});self.assertEqual(self.req('/frame')[1]['timeState'],'holdover')
+  self.req('/time/manual','POST',{'timestampUtc':1795955696});self.assertEqual(self.req('/frame')[1]['timeState'],'manual')
+  self.req('/sim/ntp','POST',{'available':True});self.req('/time/sync','POST',{});self.assertEqual(self.req('/frame')[1]['timeState'],'synced')
+  self.req('/network/reset','POST',{});self.assertEqual(self.req('/frame')[1]['timeState'],'holdover')
+ def test_bad_mapping_retains_config(self):
+  _,c=self.req('/config');bad=json.loads(json.dumps(c));bad['mapping']['positions'][1]['ledIndices']=[0]
+  self.assertEqual(self.req('/config','PUT',bad)[0],422);self.assertEqual(self.req('/config')[1],c)
+ def test_invalid_json_size(self):
+  req=urllib.request.Request(self.url+'/preview',data=b'{',method='POST',headers={'X-CSRF-Token':self.csrf})
+  with self.assertRaises(urllib.error.HTTPError) as result:self.client.open(req)
+  self.assertEqual(result.exception.code,400)
+  req=urllib.request.Request(self.url+'/preview',data=b' '*65537,method='POST',headers={'X-CSRF-Token':self.csrf})
+  with self.assertRaises(urllib.error.HTTPError) as result:self.client.open(req)
+  self.assertEqual(result.exception.code,413)
  def test_sse(self):
   with self.client.open(self.url+'/events',timeout=3) as r:
    self.assertEqual(r.headers['Content-Type'],'text/event-stream');lines=[r.readline().decode() for _ in range(4)];self.assertTrue(lines[0].startswith('id: '));self.assertEqual(lines[1].strip(),'event: frame');f=json.loads(lines[2][6:]);self.assertEqual(len(f['pixels']),44);self.assertIn('mappingRevision',f)

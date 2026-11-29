@@ -19,3 +19,5 @@ set(OPENSSL_ROOT_DIR /opt/homebrew/opt/openssl@3)
 endif()
 find_package(OpenSSL REQUIRED)
 target_link_libraries(simulator OpenSSL::Crypto)
+
+target_compile_definitions(core_tests PRIVATE SOURCE_ROOT="${CMAKE_SOURCE_DIR}")

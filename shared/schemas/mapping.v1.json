@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rheinturm.local/schemas/mapping.v1.json",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "ledCount": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 256
+    },
+    "positions": {
+      "type": "array",
+      "minItems": 39,
+      "maxItems": 256,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "role": {
+            "enum": [
+              "clock",
+              "separator",
+              "auxiliary"
+            ]
+          },
+          "group": {
+            "enum": [
+              "hours_tens",
+              "hours_ones",
+              "minutes_tens",
+              "minutes_ones",
+              "seconds_tens",
+              "seconds_ones"
+            ]
+          },
+          "rank": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 8
+          },
+          "ledIndices": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 256,
+            "uniqueItems": true,
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 255
+            }
+          },
+          "y": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "boundary": {
+            "type": "string"
+          },
+          "signal": {
+            "enum": [
+              "none",
+              "minute",
+              "hour",
+              "both"
+            ]
+          },
+          "color": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          }
+        },
+        "required": [
+          "id",
+          "role",
+          "ledIndices",
+          "y"
+        ],
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "role": {
+                  "const": "clock"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "group",
+                "rank"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "role": {
+                  "const": "separator"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "boundary"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "ledCount",
+    "positions"
+  ],
+  "$comment": "Cross-field uniqueness, exact group cardinalities, rank continuity, index bounds by ledCount, schedule inequality and idle-current budget are additionally enforced by C++ validator."
+}

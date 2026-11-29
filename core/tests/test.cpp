@@ -1,4 +1,5 @@
 #include "rheinturm/service.hpp"
+#include <fstream>
 #include <iostream>
 #include <stdexcept>
 using namespace rt;
@@ -91,7 +92,7 @@ int main() {
                   std::string csrf = "") {
     return svc.handle("POST", p, body, cookie, csrf, 1774780496, 100);
   };
-  test(svc.handle("GET","/frame",J::object(),"","",1774780496,100).status==401);
+  test(svc.handle("GET", "/frame", J::object(), "", "", 1774780496, 100).status == 401);
   auto login = call("/auth/setup", {{"secret", "setup"}, {"password", "test-password-123"}});
   test(login.status == 200);
   test(call("/diagnostics/stop", {}, "rt_session=random-token").status == 403);
@@ -102,6 +103,23 @@ int main() {
   test(call("/sim/update", {{"event", "boot_fail"}}, "rt_session=random-token", "random-token")
            .body["state"] == "rolled_back");
 
+  for (auto name : {"reference", "reverse", "rings", "extra"}) {
+    std::ifstream input(std::string(SOURCE_ROOT) + "/shared/fixtures/mapping-" + name + ".json");
+    J mapping;
+    input >> mapping;
+    validateMapping(mapping);
+    test(mapping["positions"].size() == 44);
+  }
+  {
+    std::ifstream input(std::string(SOURCE_ROOT) + "/shared/fixtures/frame-123456.json");
+    J expected;
+    input >> expected;
+    auto cfg = defaults();
+    cfg["hardware"]["confirmed"] = true;
+    cfg["timezone"] = "UTC";
+    cfg["mode"] = "day";
+    test(render(cfg, 1767270896, 42) == expected);
+  }
   c = defaults();
   c["timezone"] = "UTC";
   c["hardware"]["confirmed"] = true;

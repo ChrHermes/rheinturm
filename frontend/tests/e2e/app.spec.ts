@@ -67,3 +67,65 @@ test('Login, twin, preview, profiles, mapping and backup', async ({
     page.getByRole('heading', { name: 'Backup & Wiederherstellung' }),
   ).toBeVisible();
 });
+
+test('diagnostics, restore validation, conflicts and reconnect', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.getByLabel('Admin-Passwort').fill('Ephemeral-test-only-123');
+  await page.getByRole('button', { name: 'Anmelden', exact: true }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Zeit wird Licht.' }),
+  ).toBeVisible();
+  await page
+    .getByRole('button', { name: 'Diagnose', exact: true })
+    .first()
+    .click();
+  await page.getByRole('button', { name: 'Test explizit starten' }).click();
+  await expect(
+    page.getByRole('button', { name: 'Sofort stoppen' }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Sofort stoppen' }).click();
+  await expect(
+    page.getByRole('button', { name: 'Sofort stoppen' }),
+  ).toHaveCount(0);
+  await page.getByRole('button', { name: 'System', exact: true }).click();
+  await page
+    .getByRole('textbox', { name: 'Backup-JSON' })
+    .fill('{"schemaVersion":99}');
+  await page.getByRole('button', { name: 'Import prüfen' }).click();
+  await expect(page.getByRole('alert')).toContainText(
+    'unsupported backup schema',
+  );
+  const backup = await page.evaluate(
+    async () => await (await fetch('/api/v1/backup')).json(),
+  );
+  await page
+    .getByRole('textbox', { name: 'Backup-JSON' })
+    .fill(JSON.stringify(backup));
+  await page.getByRole('button', { name: 'Import prüfen' }).click();
+  await expect(
+    page.getByRole('button', { name: 'Geprüften Import bestätigen' }),
+  ).toBeVisible();
+  await page
+    .getByRole('button', { name: 'Geprüften Import bestätigen' })
+    .click();
+  await page.getByRole('button', { name: 'Beleuchtung', exact: true }).click();
+  await page.getByLabel('Zeitleuchten Hex').fill('#AABBCC');
+  await page.evaluate(async () => {
+    const { csrf } = await (await fetch('/api/v1/auth/session')).json();
+    const c = await (await fetch('/api/v1/config')).json();
+    c.mode = 'night';
+    await fetch('/api/v1/config', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
+      body: JSON.stringify(c),
+    });
+  });
+  await page.getByRole('button', { name: 'Speichern', exact: true }).click();
+  await expect(page.getByRole('alert')).toContainText('revision conflict');
+  await page.context().setOffline(true);
+  await expect(page.getByText(/Offline · letzter Frame/)).toBeVisible();
+  await page.context().setOffline(false);
+  await expect(page.getByText('● Verbunden', { exact: true })).toBeVisible();
+});

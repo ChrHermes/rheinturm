@@ -21,12 +21,23 @@ static std::string hex(const unsigned char *p, size_t n) {
   }
   return s;
 }
+static std::string digest(const J &j) {
+  auto input = j.dump();
+  unsigned char output[32];
+  unsigned n = 0;
+  if (EVP_Digest(input.data(), input.size(), output, &n, EVP_sha256(), nullptr) != 1)
+    throw Error(503, "digest");
+  return hex(output, n);
+}
 static bool store(std::string path, const J &j) {
   try {
     auto tmp = path + ".tmp";
     {
       std::ofstream f(tmp);
-      f << j.dump();
+      J document = j;
+      if (j.contains("mapping"))
+        document = {{"payload", j}, {"sha256", digest(j)}};
+      f << document.dump();
       f.flush();
       if (!f)
         return false;
@@ -41,12 +52,30 @@ static bool store(std::string path, const J &j) {
       std::filesystem::copy_file(path, path + ".previous",
                                  std::filesystem::copy_options::overwrite_existing);
     std::filesystem::rename(tmp, path);
+    auto parent = std::filesystem::path(path).parent_path();
+    int dirfd = open(parent.empty() ? "." : parent.c_str(), O_RDONLY);
+    if (dirfd >= 0) {
+      fsync(dirfd);
+      close(dirfd);
+    }
     return true;
   } catch (...) {
     return false;
   }
 }
 int main(int argc, char **argv) {
+  if (argc > 1 && std::string(argv[1]) == "--defaults") {
+    std::cout << defaults().dump(2) << std::endl;
+    return 0;
+  }
+  if (argc > 1 && std::string(argv[1]) == "--golden") {
+    auto c = defaults();
+    c["hardware"]["confirmed"] = true;
+    c["timezone"] = "UTC";
+    c["mode"] = "day";
+    std::cout << render(c, 1767270896, 42).dump(2) << std::endl;
+    return 0;
+  }
   umask(0077);
   int port = argc > 1 ? std::stoi(argv[1]) : 8080;
   std::string file = argc > 2 ? argv[2] : "simulator.store";
@@ -70,10 +99,18 @@ int main(int argc, char **argv) {
     return hex(out, 32);
   };
   s.setupSecret = s.random();
+  bool futureSchema = false;
   auto load = [&](std::string p) {
     std::ifstream f(p);
     J c;
     f >> c;
+    if (c.contains("payload")) {
+      if (c.at("sha256").get<std::string>() != digest(c.at("payload")))
+        throw Error(422, "config integrity");
+      c = c.at("payload").get<J>();
+    }
+    if (c.value("schemaVersion", 0) > 1)
+      futureSchema = true;
     validate(c);
     s.engine.config = c;
   };
@@ -82,6 +119,7 @@ int main(int argc, char **argv) {
       load(file);
     } catch (...) {
       std::cerr << "Config corrupt: recovering previous generation\n";
+      s.warnings.push_back("Config corrupt; recovered previous generation or safe defaults");
       try {
         load(file + ".previous");
       } catch (...) {
@@ -93,7 +131,7 @@ int main(int argc, char **argv) {
     std::ifstream f(file + ".auth");
     f >> s.credentials;
   }
-  s.engine.persist = [&](const J &c) { return store(file, c); };
+  s.engine.persist = [&](const J &c) { return !futureSchema && store(file, c); };
   s.saveAuth = [&](const J &c) { return store(file + ".auth", c); };
   s.engine.timeState = "manual";
   J virtualNetwork = {

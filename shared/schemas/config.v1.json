@@ -1,0 +1,560 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rheinturm.local/schemas/config.v1.json",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "mode": {
+      "enum": [
+        "auto",
+        "day",
+        "night",
+        "off"
+      ]
+    },
+    "timezone": {
+      "enum": [
+        "UTC",
+        "Europe/Berlin",
+        "Europe/London",
+        "America/New_York",
+        "Asia/Tokyo"
+      ]
+    },
+    "ntp": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 127,
+        "pattern": "^[A-Za-z0-9.-]+$"
+      }
+    },
+    "nightStart": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1439
+    },
+    "nightEnd": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1439
+    },
+    "minuteSignal": {
+      "type": "boolean"
+    },
+    "hourSignal": {
+      "type": "boolean"
+    },
+    "hostname": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 32,
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "profiles": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "day": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "brightness": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "color": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "dailyStep": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 360
+            },
+            "direction": {
+              "type": "number",
+              "minimum": -1,
+              "maximum": 1
+            },
+            "effect": {
+              "enum": [
+                "solid",
+                "daily_rainbow",
+                "rainbow",
+                "gradient"
+              ]
+            },
+            "endColor": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "hue": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 360
+            },
+            "off": {
+              "type": "boolean"
+            },
+            "saturation": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "separatorBrightness": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "separatorColor": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "speed": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "spread": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "transitionMs": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 5000
+            }
+          },
+          "required": [
+            "brightness",
+            "color",
+            "dailyStep",
+            "direction",
+            "effect",
+            "endColor",
+            "hue",
+            "off",
+            "saturation",
+            "separatorBrightness",
+            "separatorColor",
+            "speed",
+            "spread",
+            "transitionMs"
+          ]
+        },
+        "night": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "brightness": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "color": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "dailyStep": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 360
+            },
+            "direction": {
+              "type": "number",
+              "minimum": -1,
+              "maximum": 1
+            },
+            "effect": {
+              "enum": [
+                "solid",
+                "daily_rainbow",
+                "rainbow",
+                "gradient"
+              ]
+            },
+            "endColor": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "hue": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 360
+            },
+            "off": {
+              "type": "boolean"
+            },
+            "saturation": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "separatorBrightness": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "separatorColor": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "speed": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "spread": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "transitionMs": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 5000
+            }
+          },
+          "required": [
+            "brightness",
+            "color",
+            "dailyStep",
+            "direction",
+            "effect",
+            "endColor",
+            "hue",
+            "off",
+            "saturation",
+            "separatorBrightness",
+            "separatorColor",
+            "speed",
+            "spread",
+            "transitionMs"
+          ]
+        }
+      },
+      "required": [
+        "day",
+        "night"
+      ]
+    },
+    "presets": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "profile": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "brightness": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "color": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              "dailyStep": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 360
+              },
+              "direction": {
+                "type": "number",
+                "minimum": -1,
+                "maximum": 1
+              },
+              "effect": {
+                "enum": [
+                  "solid",
+                  "daily_rainbow",
+                  "rainbow",
+                  "gradient"
+                ]
+              },
+              "endColor": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              "hue": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 360
+              },
+              "off": {
+                "type": "boolean"
+              },
+              "saturation": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "separatorBrightness": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "separatorColor": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              "speed": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "spread": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "transitionMs": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 5000
+              }
+            },
+            "required": [
+              "brightness",
+              "color",
+              "dailyStep",
+              "direction",
+              "effect",
+              "endColor",
+              "hue",
+              "off",
+              "saturation",
+              "separatorBrightness",
+              "separatorColor",
+              "speed",
+              "spread",
+              "transitionMs"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "profile"
+        ]
+      }
+    },
+    "mapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "ledCount": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 256
+        },
+        "positions": {
+          "type": "array",
+          "minItems": 39,
+          "maxItems": 256,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "role": {
+                "enum": [
+                  "clock",
+                  "separator",
+                  "auxiliary"
+                ]
+              },
+              "group": {
+                "enum": [
+                  "hours_tens",
+                  "hours_ones",
+                  "minutes_tens",
+                  "minutes_ones",
+                  "seconds_tens",
+                  "seconds_ones"
+                ]
+              },
+              "rank": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 8
+              },
+              "ledIndices": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 256,
+                "uniqueItems": true,
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 255
+                }
+              },
+              "y": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "boundary": {
+                "type": "string"
+              },
+              "signal": {
+                "enum": [
+                  "none",
+                  "minute",
+                  "hour",
+                  "both"
+                ]
+              },
+              "color": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              }
+            },
+            "required": [
+              "id",
+              "role",
+              "ledIndices",
+              "y"
+            ],
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "role": {
+                      "const": "clock"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "group",
+                    "rank"
+                  ]
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "role": {
+                      "const": "separator"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "boundary"
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "ledCount",
+        "positions"
+      ]
+    },
+    "hardware": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "board": {
+          "const": "esp32-s3-devkit-8mb"
+        },
+        "order": {
+          "enum": [
+            "RGB",
+            "GRB"
+          ]
+        },
+        "confirmed": {
+          "type": "boolean"
+        },
+        "budgetMa": {
+          "type": "number",
+          "minimum": 50,
+          "maximum": 10000
+        },
+        "idleMa": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "channelMa": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 30
+        },
+        "gamma": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 3
+        }
+      },
+      "required": [
+        "board",
+        "order",
+        "confirmed",
+        "budgetMa",
+        "idleMa",
+        "channelMa",
+        "gamma"
+      ]
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "revision",
+    "mode",
+    "timezone",
+    "ntp",
+    "nightStart",
+    "nightEnd",
+    "minuteSignal",
+    "hourSignal",
+    "hostname",
+    "profiles",
+    "presets",
+    "mapping",
+    "hardware"
+  ],
+  "$comment": "Cross-field uniqueness, exact group cardinalities, rank continuity, index bounds by ledCount, schedule inequality and idle-current budget are additionally enforced by C++ validator."
+}
