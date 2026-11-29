@@ -54,7 +54,7 @@ class Api(unittest.TestCase):
   self.assertEqual(result.exception.code,413)
  def test_sse(self):
   with self.client.open(self.url+'/events',timeout=3) as r:
-   self.assertEqual(r.headers['Content-Type'],'text/event-stream');lines=[r.readline().decode() for _ in range(4)];self.assertTrue(lines[0].startswith('id: '));self.assertEqual(lines[1].strip(),'event: frame');f=json.loads(lines[2][6:]);self.assertEqual(len(f['pixels']),44);self.assertIn('mappingRevision',f)
+   self.assertEqual(r.headers['Content-Type'],'text/event-stream');lines=[r.readline().decode() for _ in range(4)];self.assertTrue(lines[0].startswith('id: '));self.assertEqual(lines[1].strip(),'event: frame');f=json.loads(lines[2][6:]);self.assertEqual(len(f['pixels']),75);self.assertIn('mappingRevision',f)
  def test_update_rollback(self):
   for event,state in [('begin','receiving'),('complete','pending_verification'),('boot_fail','rolled_back')]:self.assertEqual(self.req('/sim/update','POST',{'event':event})[1]['state'],state)
 if __name__=='__main__':unittest.main(verbosity=2)

@@ -1,4 +1,6 @@
 #include "assets.hpp"
+#include "driver/rmt_encoder.h"
+#include "driver/rmt_tx.h"
 #include "esp_app_desc.h"
 #include "esp_app_format.h"
 #include "esp_event.h"
@@ -13,7 +15,6 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
 #include "freertos/task.h"
-#include "led_strip.h"
 #include "mbedtls/pkcs5.h"
 #include "mdns.h"
 #include "nvs.h"
@@ -27,9 +28,8 @@ using namespace rt;
 static Service service;
 static SemaphoreHandle_t lock;
 static nvs_handle_t nvs;
-static led_strip_handle_t strip = nullptr;
-static int stripCount = 0;
-static std::string stripOrder;
+static rmt_channel_handle_t ledChannel = nullptr;
+static rmt_encoder_handle_t ledEncoder = nullptr;
 static bool updating = false, networkUp = false;
 static double apUntil = 0, retryAt = 0;
 static int retries = 0;
@@ -156,38 +156,55 @@ static void setupAP() {
   printf("Setup AP: %s, temporary password: %s\n", ssid.c_str(), password.c_str());
 }
 static esp_err_t output(const J &cfg, const J &f) {
-  int count = cfg["mapping"]["ledCount"];
-  std::string order = cfg["hardware"]["order"];
-  if (!strip || stripCount != count || stripOrder != order) {
-    if (strip) {
-      led_strip_clear(strip);
-      led_strip_del(strip);
-      strip = nullptr;
+  if (!ledChannel) {
+    rmt_tx_channel_config_t tx{};
+    tx.gpio_num = gpio_num_t(LED_GPIO);
+    tx.clk_src = RMT_CLK_SRC_DEFAULT;
+    tx.resolution_hz = 20000000;
+    tx.mem_block_symbols = 1024;
+    tx.trans_queue_depth = 1;
+    tx.flags.with_dma = true;
+    auto error = rmt_new_tx_channel(&tx, &ledChannel);
+    if (error != ESP_OK)
+      return error;
+    rmt_copy_encoder_config_t copy{};
+    error = rmt_new_copy_encoder(&copy, &ledEncoder);
+    if (error == ESP_OK)
+      error = rmt_enable(ledChannel);
+    if (error != ESP_OK) {
+      if (ledEncoder)
+        rmt_del_encoder(ledEncoder);
+      rmt_del_channel(ledChannel);
+      ledEncoder = nullptr;
+      ledChannel = nullptr;
+      return error;
     }
-    led_strip_config_t c{};
-    c.strip_gpio_num = LED_GPIO;
-    c.max_leds = count;
-    c.led_model = LED_MODEL_WS2812;
-    c.color_component_format =
-        order == "GRB" ? LED_STRIP_COLOR_COMPONENT_FMT_GRB : LED_STRIP_COLOR_COMPONENT_FMT_RGB;
-    led_strip_rmt_config_t r{};
-    r.clk_src = RMT_CLK_SRC_DEFAULT;
-    r.resolution_hz = 10000000;
-    r.mem_block_symbols = 64;
-    r.flags.with_dma = true;
-    auto e = led_strip_new_rmt_device(&c, &r, &strip);
-    if (e != ESP_OK)
-      return e;
-    stripCount = count;
-    stripOrder = order;
   }
-  for (int i = 0; i < count; i++) {
-    auto p = f["pixels"][i];
-    auto e = led_strip_set_pixel(strip, i, p[0], p[1], p[2]);
-    if (e != ESP_OK)
-      return e;
+  // Explicit PL9823 timing, rather than the shorter WS2812 bit period.
+  // Clear the tail of a previously longer chain when an older/custom profile is loaded.
+  static size_t longestChain = 0;
+  J wirePixels = f["pixels"];
+  longestChain = std::max(longestChain, wirePixels.size());
+  while (wirePixels.size() < longestChain)
+    wirePixels.push_back(J::array({0, 0, 0}));
+  auto pulses = pl9823(wirePixels, cfg["hardware"]["order"]);
+  static std::vector<rmt_symbol_word_t> symbols;
+  symbols.resize(pulses.size() + 1);
+  for (size_t i = 0; i < pulses.size(); i++) {
+    symbols[i].level0 = 1;
+    symbols[i].duration0 = pulses[i].high;
+    symbols[i].level1 = 0;
+    symbols[i].duration1 = pulses[i].low;
   }
-  return led_strip_refresh(strip);
+  // 200 us low latch interval; both halves are low.
+  symbols.back().level0 = symbols.back().level1 = 0;
+  symbols.back().duration0 = symbols.back().duration1 = 2000;
+  rmt_transmit_config_t transmit{};
+  auto error = rmt_transmit(ledChannel, ledEncoder, symbols.data(),
+                            symbols.size() * sizeof(rmt_symbol_word_t), &transmit);
+  if (error != ESP_OK)
+    return error;
+  return rmt_tx_wait_all_done(ledChannel, -1);
 }
 static void renderTask(void *) {
   TickType_t last = xTaskGetTickCount();
@@ -207,8 +224,9 @@ static void renderTask(void *) {
           xSemaphoreGive(applyDone);
         }
       } else if (updating) {
-        if (strip)
-          led_strip_clear(strip);
+        auto off = service.engine.config;
+        off["mode"] = "off";
+        ledHealthy = output(off, render(off, time(nullptr), mono(), false)) == ESP_OK;
       } else
         ledHealthy = output(service.engine.config, f) == ESP_OK;
       if (ledHealthy && !updating && !hardwarePending)
@@ -478,12 +496,12 @@ extern "C" void app_main() {
         "Future config schema preserved; writes disabled until explicit recovery");
   bool va = false, vb = false;
   try {
-    validate(a);
+    a = migrate(a);
     va = true;
   } catch (...) {
   }
   try {
-    validate(b);
+    b = migrate(b);
     vb = true;
   } catch (...) {
   }

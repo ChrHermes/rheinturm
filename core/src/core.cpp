@@ -34,7 +34,7 @@ std::array<int, 6> digits(int h, int m, int s) {
   require(h >= 0 && h < 24 && m >= 0 && m < 60 && s >= 0 && s < 60, "invalid time");
   return {h / 10, h % 10, m / 10, m % 10, s / 10, s % 10};
 }
-J defaultMapping() {
+static J legacyMapping() {
   J ps = J::array();
   int i = 0;
   for (int g = 0; g < 6; g++) {
@@ -59,9 +59,64 @@ J defaultMapping() {
   }
   return {{"schemaVersion", 1}, {"ledCount", 44}, {"positions", ps}};
 }
+J defaultMapping() {
+  J ps = J::array();
+  int index = 1, row = 0;
+  ps.push_back({{"id", "antenna"},
+                {"role", "beacon"},
+                {"ledIndices", J::array({0})},
+                {"y", 0},
+                {"color", "#FF0000"},
+                {"enabled", true},
+                {"brightness", 25}});
+  for (int section = 0; section < 3; section++) {
+    int physical = section == 0 ? 18 : section == 1 ? 15 : 27;
+    int used = 0;
+    for (int g = section * 2; g < section * 2 + 2; g++)
+      for (int rank = 0; rank < sizes[g]; rank++) {
+        ps.push_back({{"id", std::string(groups[g]) + "_" + std::to_string(rank)},
+                      {"role", "clock"},
+                      {"group", groups[g]},
+                      {"rank", rank},
+                      {"ledIndices", J::array({index++})},
+                      {"y", row++ / 61.0}});
+        used++;
+      }
+    for (; used < physical; used++)
+      ps.push_back({{"id", "reserve_" + std::to_string(section) + "_" + std::to_string(used)},
+                    {"role", "reserve"},
+                    {"ledIndices", J::array({index++})},
+                    {"y", row++ / 61.0}});
+    if (section < 2) {
+      J indices = J::array();
+      for (int i = 0; i < 7; i++)
+        indices.push_back(index++);
+      ps.push_back({{"id", section == 0 ? "ring_upper" : "ring_lower"},
+                    {"role", "separator"},
+                    {"boundary", section == 0 ? "hours" : "minutes"},
+                    {"signal", "both"},
+                    {"ledIndices", indices},
+                    {"y", row++ / 61.0},
+                    {"enabled", true},
+                    {"color", "#FF0000"},
+                    {"brightness", 25}});
+    }
+  }
+  return {{"schemaVersion", 2}, {"provisional", true}, {"ledCount", 75}, {"positions", ps}};
+}
+J migrate(J c) {
+  // Validate the original first: migration must never turn invalid input into valid input.
+  validate(c);
+  if (c["mapping"] == legacyMapping()) {
+    c["mapping"] = defaultMapping();
+    c["hardware"]["confirmed"] = false;
+    validate(c);
+  }
+  return c;
+}
 J defaults() {
   J p = {{"color", "#FFF2DC"},
-         {"separatorColor", "#FFA500"},
+         {"separatorColor", "#FF0000"},
          {"endColor", "#176B99"},
          {"brightness", 35},
          {"separatorBrightness", 70},
@@ -92,7 +147,7 @@ J defaults() {
           {"mapping", defaultMapping()},
           {"hardware",
            {{"board", "esp32-s3-devkit-8mb"},
-            {"order", "GRB"},
+            {"order", "RGB"},
             {"confirmed", false},
             {"budgetMa", 500},
             {"idleMa", 1},
@@ -100,22 +155,27 @@ J defaults() {
             {"gamma", 2.2}}}};
 }
 void validateMapping(const J &m) {
-  keys(m, {"schemaVersion", "ledCount", "positions"});
-  require(m.at("schemaVersion") == 1, "mapping schema");
+  keys(m, {"schemaVersion", "ledCount", "positions", "provisional"});
+  require((m.at("schemaVersion") == 1 || m.at("schemaVersion") == 2), "mapping schema");
   require(m.at("ledCount").is_number_integer(), "ledCount integer");
   int count = m.at("ledCount");
   require(count > 0 && count <= 256, "ledCount 1..256");
   require(m.at("positions").is_array() && m["positions"].size() <= 256, "positions");
+  if (m.contains("provisional"))
+    require(m["provisional"].is_boolean(), "provisional boolean");
   std::set<int> indices;
   std::set<std::string> ids;
   std::array<std::set<int>, 6> ranks;
   for (auto &p : m["positions"]) {
-    keys(p, {"id", "role", "group", "rank", "ledIndices", "y", "boundary", "signal", "color"});
+    keys(p, {"id", "role", "group", "rank", "ledIndices", "y", "boundary", "signal", "color",
+             "enabled", "brightness"});
     auto id = p.at("id").get<std::string>();
     require(!id.empty() && id.size() <= 64 && ids.insert(id).second, "duplicate/invalid id");
     number(p.at("y"), 0, 1);
     auto role = p.at("role").get<std::string>();
-    require(role == "clock" || role == "separator" || role == "auxiliary", "role");
+    require(role == "clock" || role == "separator" || role == "auxiliary" || role == "reserve" ||
+                role == "beacon",
+            "role");
     if (role == "clock") {
       auto it = std::find(groups.begin(), groups.end(), p.at("group").get<std::string>());
       require(it != groups.end(), "group");
@@ -131,6 +191,10 @@ void validateMapping(const J &m) {
         require(s == "none" || s == "minute" || s == "hour" || s == "both", "signal");
       }
     }
+    if (p.contains("enabled"))
+      require(p["enabled"].is_boolean(), "enabled boolean");
+    if (p.contains("brightness"))
+      number(p["brightness"], 0, 100);
     if (p.contains("color"))
       require(color(p["color"]), "position color");
     require(p.at("ledIndices").is_array() && !p["ledIndices"].empty(), "indices empty");
@@ -142,6 +206,32 @@ void validateMapping(const J &m) {
   }
   for (int g = 0; g < 6; g++)
     require(ranks[g].size() == size_t(sizes[g]), "missing clock ranks");
+  if (m["schemaVersion"] == 2) {
+    require(m.contains("provisional"), "mapping assembly status required");
+    int clocks = 0, reserves = 0, rings = 0, beacons = 0;
+    for (auto &p : m["positions"]) {
+      auto role = p["role"];
+      if (role == "clock") {
+        clocks++;
+        require(p["ledIndices"].size() == 1, "single clock LED");
+      }
+      if (role == "reserve") {
+        reserves++;
+        require(p["ledIndices"].size() == 1, "single reserve LED");
+      }
+      if (role == "separator") {
+        rings++;
+        require(p["ledIndices"].size() == 7, "seven ring LEDs");
+      }
+      if (role == "beacon") {
+        beacons++;
+        require(p["ledIndices"].size() == 1, "single beacon LED");
+      }
+    }
+    require(clocks == 39 && reserves == 21 && rings == 2 && beacons == 1,
+            "physical model cardinalities");
+    require(indices.size() == size_t(count), "all physical LEDs must be assigned");
+  }
 }
 std::string timezone(const std::string &z) {
   if (z == "Europe/Berlin")
@@ -320,6 +410,8 @@ J render(const J &c, int64_t utc, double mono, bool valid, const J &d) {
                   p["saturation"]);
       }
     } else if (role == "separator") {
+      if (pos.contains("color"))
+        col = rgb(pos["color"]);
       b *= p["separatorBrightness"].get<double>() / 100;
       auto signal = pos.value("signal", "none");
       if (valid && c["hourSignal"] == true && tm.tm_min == 0 &&
@@ -332,6 +424,11 @@ J render(const J &c, int64_t utc, double mono, bool valid, const J &d) {
       on = pos.contains("color");
       if (on)
         col = rgb(pos["color"]);
+    }
+    if (role != "clock") {
+      on = on && pos.value("enabled", true);
+      if (pos.contains("brightness"))
+        b = pos["brightness"].get<double>() / 100;
     }
     if (on && enabled)
       for (int i : pos["ledIndices"])
@@ -408,11 +505,35 @@ J render(const J &c, int64_t utc, double mono, bool valid, const J &d) {
           {"limited", scale < 1},
           {"outputKind", "computed"}};
 }
+std::vector<LedPulse> pl9823(const J &pixels, const std::string &order) {
+  require(order == "RGB" || order == "GRB", "wire color order");
+  require(pixels.is_array() && pixels.size() <= 256, "wire pixel count");
+  std::vector<LedPulse> pulses;
+  pulses.reserve(pixels.size() * 24);
+  for (auto &pixel : pixels) {
+    require(pixel.is_array() && pixel.size() == 3, "wire pixel RGB");
+    for (int channel :
+         (order == "RGB" ? std::array<int, 3>{0, 1, 2} : std::array<int, 3>{1, 0, 2})) {
+      require(pixel[channel].is_number_integer(), "wire channel integer");
+      int value = pixel[channel];
+      require(value >= 0 && value <= 255, "wire channel bounds");
+      for (int bit = 7; bit >= 0; bit--)
+        pulses.push_back(value & (1 << bit) ? LedPulse{27, 7} : LedPulse{7, 27});
+    }
+  }
+  return pulses;
+}
 J Controller::apply(J next, uint64_t expected) {
   if (expected != config["revision"].get<uint64_t>())
     throw Error(409, "revision conflict");
-  validate(next);
-  if (next["mapping"] != config["mapping"] || ([&] {
+  next = migrate(next);
+  auto physicalMapping = [](J mapping) {
+    for (auto &position : mapping["positions"])
+      for (auto key : {"color", "brightness", "enabled"})
+        position.erase(key);
+    return mapping;
+  };
+  if (physicalMapping(next["mapping"]) != physicalMapping(config["mapping"]) || ([&] {
         auto a = next["hardware"], b = config["hardware"];
         a.erase("confirmed");
         b.erase("confirmed");
@@ -494,7 +615,8 @@ void Controller::startDiagnostic(J d, double mono) {
   if (type == "group") {
     auto group = d.at("group").get<std::string>();
     bool found = group == "hours" || group == "minutes" || group == "seconds" ||
-                 group == "separator" || group == "auxiliary";
+                 group == "separator" || group == "auxiliary" || group == "reserve" ||
+                 group == "beacon";
     for (auto &p : config["mapping"]["positions"])
       if (p["id"] == group || p.value("group", std::string()) == group)
         found = true;

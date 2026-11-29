@@ -150,7 +150,7 @@ Reply Service::handle(std::string method, std::string path, J b, std::string coo
     }
     if (path == "/config/validate" || path == "/restore/validate") {
       J c = path == "/restore/validate" ? b.at("config") : b;
-      validate(c);
+      c = migrate(c);
       return {200,
               {{"valid", true},
                {"hardwareReconfirmation", c["mapping"] != engine.config["mapping"] ||

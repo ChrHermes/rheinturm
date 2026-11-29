@@ -1,9 +1,11 @@
 #pragma once
 #include "json.hpp"
 #include <array>
+#include <cstdint>
 #include <ctime>
 #include <functional>
 #include <string>
+#include <vector>
 namespace rt {
 using J = nlohmann::json;
 #include "rheinturm/version.hpp"
@@ -17,6 +19,12 @@ struct Error : std::runtime_error {
 std::array<int, 6> digits(int h, int m, int s);
 J defaultMapping();
 J defaults();
+J migrate(J);
+// PL9823 symbols at 20 MHz (50 ns/tick), high then low, MSB first.
+struct LedPulse {
+  uint16_t high, low;
+};
+std::vector<LedPulse> pl9823(const J &pixels, const std::string &order);
 void validateMapping(const J &);
 void validate(const J &);
 std::string timezone(const std::string &);

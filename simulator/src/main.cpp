@@ -111,7 +111,7 @@ int main(int argc, char **argv) {
     }
     if (c.value("schemaVersion", 0) > 1)
       futureSchema = true;
-    validate(c);
+    c = migrate(c);
     s.engine.config = c;
   };
   if (std::filesystem::exists(file)) {

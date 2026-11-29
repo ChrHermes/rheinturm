@@ -1,446 +1,614 @@
 {
-  "schemaVersion": 1,
-  "ledCount": 44,
+  "ledCount": 75,
   "positions": [
     {
-      "id": "hours_tens_0",
-      "role": "clock",
-      "group": "hours_tens",
-      "rank": 0,
+      "brightness": 25,
+      "color": "#FF0000",
+      "enabled": true,
+      "id": "antenna",
       "ledIndices": [
         0
       ],
-      "y": 0.0
+      "role": "beacon",
+      "y": 0
     },
     {
-      "id": "hours_tens_1",
-      "role": "clock",
       "group": "hours_tens",
-      "rank": 1,
+      "id": "hours_tens_0",
       "ledIndices": [
         1
       ],
-      "y": 0.023255813953488372
+      "rank": 0,
+      "role": "clock",
+      "y": 0.0
     },
     {
-      "id": "separator_hours_tens",
-      "role": "separator",
-      "boundary": "hours_tens",
-      "signal": "none",
+      "group": "hours_tens",
+      "id": "hours_tens_1",
       "ledIndices": [
         2
       ],
-      "y": 0.046511627906976744
+      "rank": 1,
+      "role": "clock",
+      "y": 0.01639344262295082
     },
     {
-      "id": "hours_ones_0",
-      "role": "clock",
       "group": "hours_ones",
-      "rank": 0,
+      "id": "hours_ones_0",
       "ledIndices": [
         3
       ],
-      "y": 0.06976744186046512
+      "rank": 0,
+      "role": "clock",
+      "y": 0.03278688524590164
     },
     {
-      "id": "hours_ones_1",
-      "role": "clock",
       "group": "hours_ones",
-      "rank": 1,
+      "id": "hours_ones_1",
       "ledIndices": [
         4
       ],
-      "y": 0.09302325581395349
+      "rank": 1,
+      "role": "clock",
+      "y": 0.04918032786885246
     },
     {
-      "id": "hours_ones_2",
-      "role": "clock",
       "group": "hours_ones",
-      "rank": 2,
+      "id": "hours_ones_2",
       "ledIndices": [
         5
       ],
-      "y": 0.11627906976744186
+      "rank": 2,
+      "role": "clock",
+      "y": 0.06557377049180328
     },
     {
-      "id": "hours_ones_3",
-      "role": "clock",
       "group": "hours_ones",
-      "rank": 3,
+      "id": "hours_ones_3",
       "ledIndices": [
         6
       ],
-      "y": 0.13953488372093023
+      "rank": 3,
+      "role": "clock",
+      "y": 0.08196721311475409
     },
     {
-      "id": "hours_ones_4",
-      "role": "clock",
       "group": "hours_ones",
-      "rank": 4,
+      "id": "hours_ones_4",
       "ledIndices": [
         7
       ],
-      "y": 0.16279069767441862
+      "rank": 4,
+      "role": "clock",
+      "y": 0.09836065573770492
     },
     {
-      "id": "hours_ones_5",
-      "role": "clock",
       "group": "hours_ones",
-      "rank": 5,
+      "id": "hours_ones_5",
       "ledIndices": [
         8
       ],
-      "y": 0.18604651162790697
+      "rank": 5,
+      "role": "clock",
+      "y": 0.11475409836065574
     },
     {
-      "id": "hours_ones_6",
-      "role": "clock",
       "group": "hours_ones",
-      "rank": 6,
+      "id": "hours_ones_6",
       "ledIndices": [
         9
       ],
-      "y": 0.20930232558139536
+      "rank": 6,
+      "role": "clock",
+      "y": 0.13114754098360656
     },
     {
-      "id": "hours_ones_7",
-      "role": "clock",
       "group": "hours_ones",
-      "rank": 7,
+      "id": "hours_ones_7",
       "ledIndices": [
         10
       ],
-      "y": 0.23255813953488372
+      "rank": 7,
+      "role": "clock",
+      "y": 0.14754098360655737
     },
     {
-      "id": "hours_ones_8",
-      "role": "clock",
       "group": "hours_ones",
-      "rank": 8,
+      "id": "hours_ones_8",
       "ledIndices": [
         11
       ],
-      "y": 0.2558139534883721
+      "rank": 8,
+      "role": "clock",
+      "y": 0.16393442622950818
     },
     {
-      "id": "separator_hours_ones",
-      "role": "separator",
-      "boundary": "hours_ones",
-      "signal": "none",
+      "id": "reserve_0_11",
       "ledIndices": [
         12
       ],
-      "y": 0.27906976744186046
+      "role": "reserve",
+      "y": 0.18032786885245902
     },
     {
-      "id": "minutes_tens_0",
-      "role": "clock",
-      "group": "minutes_tens",
-      "rank": 0,
+      "id": "reserve_0_12",
       "ledIndices": [
         13
       ],
-      "y": 0.3023255813953488
+      "role": "reserve",
+      "y": 0.19672131147540983
     },
     {
-      "id": "minutes_tens_1",
-      "role": "clock",
-      "group": "minutes_tens",
-      "rank": 1,
+      "id": "reserve_0_13",
       "ledIndices": [
         14
       ],
-      "y": 0.32558139534883723
+      "role": "reserve",
+      "y": 0.21311475409836064
     },
     {
-      "id": "minutes_tens_2",
-      "role": "clock",
-      "group": "minutes_tens",
-      "rank": 2,
+      "id": "reserve_0_14",
       "ledIndices": [
         15
       ],
-      "y": 0.3488372093023256
+      "role": "reserve",
+      "y": 0.22950819672131148
     },
     {
-      "id": "minutes_tens_3",
-      "role": "clock",
-      "group": "minutes_tens",
-      "rank": 3,
+      "id": "reserve_0_15",
       "ledIndices": [
         16
       ],
-      "y": 0.37209302325581395
+      "role": "reserve",
+      "y": 0.2459016393442623
     },
     {
-      "id": "minutes_tens_4",
-      "role": "clock",
-      "group": "minutes_tens",
-      "rank": 4,
+      "id": "reserve_0_16",
       "ledIndices": [
         17
       ],
-      "y": 0.3953488372093023
+      "role": "reserve",
+      "y": 0.26229508196721313
     },
     {
-      "id": "separator_minutes_tens",
-      "role": "separator",
-      "boundary": "minutes_tens",
-      "signal": "none",
+      "id": "reserve_0_17",
       "ledIndices": [
         18
       ],
-      "y": 0.4186046511627907
+      "role": "reserve",
+      "y": 0.2786885245901639
     },
     {
-      "id": "minutes_ones_0",
-      "role": "clock",
-      "group": "minutes_ones",
-      "rank": 0,
+      "boundary": "hours",
+      "brightness": 25,
+      "color": "#FF0000",
+      "enabled": true,
+      "id": "ring_upper",
       "ledIndices": [
-        19
-      ],
-      "y": 0.4418604651162791
-    },
-    {
-      "id": "minutes_ones_1",
-      "role": "clock",
-      "group": "minutes_ones",
-      "rank": 1,
-      "ledIndices": [
-        20
-      ],
-      "y": 0.46511627906976744
-    },
-    {
-      "id": "minutes_ones_2",
-      "role": "clock",
-      "group": "minutes_ones",
-      "rank": 2,
-      "ledIndices": [
-        21
-      ],
-      "y": 0.4883720930232558
-    },
-    {
-      "id": "minutes_ones_3",
-      "role": "clock",
-      "group": "minutes_ones",
-      "rank": 3,
-      "ledIndices": [
-        22
-      ],
-      "y": 0.5116279069767442
-    },
-    {
-      "id": "minutes_ones_4",
-      "role": "clock",
-      "group": "minutes_ones",
-      "rank": 4,
-      "ledIndices": [
-        23
-      ],
-      "y": 0.5348837209302325
-    },
-    {
-      "id": "minutes_ones_5",
-      "role": "clock",
-      "group": "minutes_ones",
-      "rank": 5,
-      "ledIndices": [
-        24
-      ],
-      "y": 0.5581395348837209
-    },
-    {
-      "id": "minutes_ones_6",
-      "role": "clock",
-      "group": "minutes_ones",
-      "rank": 6,
-      "ledIndices": [
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
         25
       ],
-      "y": 0.5813953488372093
+      "role": "separator",
+      "signal": "both",
+      "y": 0.29508196721311475
     },
     {
-      "id": "minutes_ones_7",
-      "role": "clock",
-      "group": "minutes_ones",
-      "rank": 7,
+      "group": "minutes_tens",
+      "id": "minutes_tens_0",
       "ledIndices": [
         26
       ],
-      "y": 0.6046511627906976
+      "rank": 0,
+      "role": "clock",
+      "y": 0.3114754098360656
     },
     {
-      "id": "minutes_ones_8",
-      "role": "clock",
-      "group": "minutes_ones",
-      "rank": 8,
+      "group": "minutes_tens",
+      "id": "minutes_tens_1",
       "ledIndices": [
         27
       ],
-      "y": 0.627906976744186
+      "rank": 1,
+      "role": "clock",
+      "y": 0.32786885245901637
     },
     {
-      "id": "separator_minutes_ones",
-      "role": "separator",
-      "boundary": "minutes_ones",
-      "signal": "none",
+      "group": "minutes_tens",
+      "id": "minutes_tens_2",
       "ledIndices": [
         28
       ],
-      "y": 0.6511627906976745
+      "rank": 2,
+      "role": "clock",
+      "y": 0.3442622950819672
     },
     {
-      "id": "seconds_tens_0",
-      "role": "clock",
-      "group": "seconds_tens",
-      "rank": 0,
+      "group": "minutes_tens",
+      "id": "minutes_tens_3",
       "ledIndices": [
         29
       ],
-      "y": 0.6744186046511628
+      "rank": 3,
+      "role": "clock",
+      "y": 0.36065573770491804
     },
     {
-      "id": "seconds_tens_1",
-      "role": "clock",
-      "group": "seconds_tens",
-      "rank": 1,
+      "group": "minutes_tens",
+      "id": "minutes_tens_4",
       "ledIndices": [
         30
       ],
-      "y": 0.6976744186046512
+      "rank": 4,
+      "role": "clock",
+      "y": 0.3770491803278688
     },
     {
-      "id": "seconds_tens_2",
-      "role": "clock",
-      "group": "seconds_tens",
-      "rank": 2,
+      "group": "minutes_ones",
+      "id": "minutes_ones_0",
       "ledIndices": [
         31
       ],
-      "y": 0.7209302325581395
+      "rank": 0,
+      "role": "clock",
+      "y": 0.39344262295081966
     },
     {
-      "id": "seconds_tens_3",
-      "role": "clock",
-      "group": "seconds_tens",
-      "rank": 3,
+      "group": "minutes_ones",
+      "id": "minutes_ones_1",
       "ledIndices": [
         32
       ],
-      "y": 0.7441860465116279
+      "rank": 1,
+      "role": "clock",
+      "y": 0.4098360655737705
     },
     {
-      "id": "seconds_tens_4",
-      "role": "clock",
-      "group": "seconds_tens",
-      "rank": 4,
+      "group": "minutes_ones",
+      "id": "minutes_ones_2",
       "ledIndices": [
         33
       ],
-      "y": 0.7674418604651163
+      "rank": 2,
+      "role": "clock",
+      "y": 0.4262295081967213
     },
     {
-      "id": "separator_seconds_tens",
-      "role": "separator",
-      "boundary": "seconds_tens",
-      "signal": "none",
+      "group": "minutes_ones",
+      "id": "minutes_ones_3",
       "ledIndices": [
         34
       ],
-      "y": 0.7906976744186046
+      "rank": 3,
+      "role": "clock",
+      "y": 0.4426229508196721
     },
     {
-      "id": "seconds_ones_0",
-      "role": "clock",
-      "group": "seconds_ones",
-      "rank": 0,
+      "group": "minutes_ones",
+      "id": "minutes_ones_4",
       "ledIndices": [
         35
       ],
-      "y": 0.813953488372093
+      "rank": 4,
+      "role": "clock",
+      "y": 0.45901639344262296
     },
     {
-      "id": "seconds_ones_1",
-      "role": "clock",
-      "group": "seconds_ones",
-      "rank": 1,
+      "group": "minutes_ones",
+      "id": "minutes_ones_5",
       "ledIndices": [
         36
       ],
-      "y": 0.8372093023255814
+      "rank": 5,
+      "role": "clock",
+      "y": 0.47540983606557374
     },
     {
-      "id": "seconds_ones_2",
-      "role": "clock",
-      "group": "seconds_ones",
-      "rank": 2,
+      "group": "minutes_ones",
+      "id": "minutes_ones_6",
       "ledIndices": [
         37
       ],
-      "y": 0.8604651162790697
+      "rank": 6,
+      "role": "clock",
+      "y": 0.4918032786885246
     },
     {
-      "id": "seconds_ones_3",
-      "role": "clock",
-      "group": "seconds_ones",
-      "rank": 3,
+      "group": "minutes_ones",
+      "id": "minutes_ones_7",
       "ledIndices": [
         38
       ],
-      "y": 0.8837209302325582
+      "rank": 7,
+      "role": "clock",
+      "y": 0.5081967213114754
     },
     {
-      "id": "seconds_ones_4",
-      "role": "clock",
-      "group": "seconds_ones",
-      "rank": 4,
+      "group": "minutes_ones",
+      "id": "minutes_ones_8",
       "ledIndices": [
         39
       ],
-      "y": 0.9069767441860465
+      "rank": 8,
+      "role": "clock",
+      "y": 0.5245901639344263
     },
     {
-      "id": "seconds_ones_5",
-      "role": "clock",
-      "group": "seconds_ones",
-      "rank": 5,
+      "id": "reserve_1_14",
       "ledIndices": [
         40
       ],
-      "y": 0.9302325581395349
+      "role": "reserve",
+      "y": 0.5409836065573771
     },
     {
+      "boundary": "minutes",
+      "brightness": 25,
+      "color": "#FF0000",
+      "enabled": true,
+      "id": "ring_lower",
+      "ledIndices": [
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47
+      ],
+      "role": "separator",
+      "signal": "both",
+      "y": 0.5573770491803278
+    },
+    {
+      "group": "seconds_tens",
+      "id": "seconds_tens_0",
+      "ledIndices": [
+        48
+      ],
+      "rank": 0,
+      "role": "clock",
+      "y": 0.5737704918032787
+    },
+    {
+      "group": "seconds_tens",
+      "id": "seconds_tens_1",
+      "ledIndices": [
+        49
+      ],
+      "rank": 1,
+      "role": "clock",
+      "y": 0.5901639344262295
+    },
+    {
+      "group": "seconds_tens",
+      "id": "seconds_tens_2",
+      "ledIndices": [
+        50
+      ],
+      "rank": 2,
+      "role": "clock",
+      "y": 0.6065573770491803
+    },
+    {
+      "group": "seconds_tens",
+      "id": "seconds_tens_3",
+      "ledIndices": [
+        51
+      ],
+      "rank": 3,
+      "role": "clock",
+      "y": 0.6229508196721312
+    },
+    {
+      "group": "seconds_tens",
+      "id": "seconds_tens_4",
+      "ledIndices": [
+        52
+      ],
+      "rank": 4,
+      "role": "clock",
+      "y": 0.639344262295082
+    },
+    {
+      "group": "seconds_ones",
+      "id": "seconds_ones_0",
+      "ledIndices": [
+        53
+      ],
+      "rank": 0,
+      "role": "clock",
+      "y": 0.6557377049180327
+    },
+    {
+      "group": "seconds_ones",
+      "id": "seconds_ones_1",
+      "ledIndices": [
+        54
+      ],
+      "rank": 1,
+      "role": "clock",
+      "y": 0.6721311475409836
+    },
+    {
+      "group": "seconds_ones",
+      "id": "seconds_ones_2",
+      "ledIndices": [
+        55
+      ],
+      "rank": 2,
+      "role": "clock",
+      "y": 0.6885245901639344
+    },
+    {
+      "group": "seconds_ones",
+      "id": "seconds_ones_3",
+      "ledIndices": [
+        56
+      ],
+      "rank": 3,
+      "role": "clock",
+      "y": 0.7049180327868853
+    },
+    {
+      "group": "seconds_ones",
+      "id": "seconds_ones_4",
+      "ledIndices": [
+        57
+      ],
+      "rank": 4,
+      "role": "clock",
+      "y": 0.7213114754098361
+    },
+    {
+      "group": "seconds_ones",
+      "id": "seconds_ones_5",
+      "ledIndices": [
+        58
+      ],
+      "rank": 5,
+      "role": "clock",
+      "y": 0.7377049180327869
+    },
+    {
+      "group": "seconds_ones",
       "id": "seconds_ones_6",
-      "role": "clock",
-      "group": "seconds_ones",
+      "ledIndices": [
+        59
+      ],
       "rank": 6,
-      "ledIndices": [
-        41
-      ],
-      "y": 0.9534883720930233
+      "role": "clock",
+      "y": 0.7540983606557377
     },
     {
+      "group": "seconds_ones",
       "id": "seconds_ones_7",
-      "role": "clock",
-      "group": "seconds_ones",
-      "rank": 7,
       "ledIndices": [
-        42
+        60
       ],
-      "y": 0.9767441860465116
+      "rank": 7,
+      "role": "clock",
+      "y": 0.7704918032786885
     },
     {
-      "id": "seconds_ones_8",
-      "role": "clock",
       "group": "seconds_ones",
-      "rank": 8,
+      "id": "seconds_ones_8",
       "ledIndices": [
-        43
+        61
       ],
+      "rank": 8,
+      "role": "clock",
+      "y": 0.7868852459016393
+    },
+    {
+      "id": "reserve_2_14",
+      "ledIndices": [
+        62
+      ],
+      "role": "reserve",
+      "y": 0.8032786885245902
+    },
+    {
+      "id": "reserve_2_15",
+      "ledIndices": [
+        63
+      ],
+      "role": "reserve",
+      "y": 0.819672131147541
+    },
+    {
+      "id": "reserve_2_16",
+      "ledIndices": [
+        64
+      ],
+      "role": "reserve",
+      "y": 0.8360655737704918
+    },
+    {
+      "id": "reserve_2_17",
+      "ledIndices": [
+        65
+      ],
+      "role": "reserve",
+      "y": 0.8524590163934426
+    },
+    {
+      "id": "reserve_2_18",
+      "ledIndices": [
+        66
+      ],
+      "role": "reserve",
+      "y": 0.8688524590163934
+    },
+    {
+      "id": "reserve_2_19",
+      "ledIndices": [
+        67
+      ],
+      "role": "reserve",
+      "y": 0.8852459016393442
+    },
+    {
+      "id": "reserve_2_20",
+      "ledIndices": [
+        68
+      ],
+      "role": "reserve",
+      "y": 0.9016393442622951
+    },
+    {
+      "id": "reserve_2_21",
+      "ledIndices": [
+        69
+      ],
+      "role": "reserve",
+      "y": 0.9180327868852459
+    },
+    {
+      "id": "reserve_2_22",
+      "ledIndices": [
+        70
+      ],
+      "role": "reserve",
+      "y": 0.9344262295081968
+    },
+    {
+      "id": "reserve_2_23",
+      "ledIndices": [
+        71
+      ],
+      "role": "reserve",
+      "y": 0.9508196721311475
+    },
+    {
+      "id": "reserve_2_24",
+      "ledIndices": [
+        72
+      ],
+      "role": "reserve",
+      "y": 0.9672131147540983
+    },
+    {
+      "id": "reserve_2_25",
+      "ledIndices": [
+        73
+      ],
+      "role": "reserve",
+      "y": 0.9836065573770492
+    },
+    {
+      "id": "reserve_2_26",
+      "ledIndices": [
+        74
+      ],
+      "role": "reserve",
       "y": 1.0
     }
-  ]
+  ],
+  "provisional": true,
+  "schemaVersion": 2
 }

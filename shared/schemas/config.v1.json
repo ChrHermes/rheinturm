@@ -372,7 +372,10 @@
       "additionalProperties": false,
       "properties": {
         "schemaVersion": {
-          "const": 1
+          "enum": [
+            1,
+            2
+          ]
         },
         "ledCount": {
           "type": "integer",
@@ -396,7 +399,9 @@
                 "enum": [
                   "clock",
                   "separator",
-                  "auxiliary"
+                  "auxiliary",
+                  "reserve",
+                  "beacon"
                 ]
               },
               "group": {
@@ -444,6 +449,14 @@
               "color": {
                 "type": "string",
                 "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              "enabled": {
+                "type": "boolean"
+              },
+              "brightness": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
               }
             },
             "required": [
@@ -484,6 +497,9 @@
               }
             ]
           }
+        },
+        "provisional": {
+          "type": "boolean"
         }
       },
       "required": [
