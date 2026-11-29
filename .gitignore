@@ -10,3 +10,6 @@ artifacts/
 firmware/main/assets.hpp
 frontend/test-results/
 frontend/playwright-report/
+
+__pycache__/
+*.pyc

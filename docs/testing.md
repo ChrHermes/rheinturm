@@ -23,6 +23,8 @@ Stand 29.11.2026. Lokaler **1.0.0 Release Candidate**, keine physische Hardware 
 | Browser | 4 Playwright-Szenarien (2× Desktop/Mobile): Login, fünf Ansichten, 44 SVG-Positionen, Vorschau, Hell/Dunkel, Speichern, Zeitzone, Mapping, Backup, Diagnose-Stopp, Restore-Dry-Run, Revisionkonflikt, Offline/Reconnect |
 | Firmware | ESP-IDF 5.4.2 / Xtensa GCC 14.2.0, ESP32-S3, RMT/DMA, Component-Locks, eingebettete gzip-Assets, zwei OTA-Slots; Build erfolgreich |
 
+Zusätzlicher Build aus einem frischen `git archive` ohne vorhandenes `build`, `dist`, `node_modules`, Managed Components oder eingebettete Assets: `artifacts/clean-build.log` (installierte Werkzeugketten separat wiederverwendet). Der erste parallele Versuch traf einen bereits belegten Browser-Testport; der Testport ist jetzt konfigurierbar, damit getrennte Quellstände unabhängig prüfbar sind.
+
 Detaillierte lokale Logs: `artifacts/check.log`, `artifacts/e2e-final.log`, `artifacts/firmware-build.log`, `artifacts/playwright.json`, `artifacts/npm-audit.json`. Native Golden-Daten: `shared/fixtures/frame-123456.json`. Screenshots: `artifacts/{desktop,mobile}-{live-dark,preview-dark,preview-light,mapping-light}.png`.
 
 Fehler aus den ersten Durchläufen wurden behoben und erneut geprüft: Python-CA-Konfiguration, ESP-IDF-/mbedTLS-API-Namen, GCC-JSON-Vergleiche, exakte Browser-Locators, gegenseitige Sessionablösung bei parallelen UI-Tests (ein Admin/eine Session), Theme-Hoverkontrast und Offline-Erkennung bei bestehender SSE-Verbindung. npm-Abhängigkeiten nach Audit aktualisiert. Farb-/NO_COLOR-Warnungen des Teststarters betreffen nur Terminalausgabe.
@@ -63,3 +65,5 @@ Die vorhandenen Assertions belegen die genannten Fälle, keine formale Vollverif
 ## Letzter Speicherbericht
 
 Der genaue Bericht steht in `artifacts/firmware-build.log`; App-Slots je 3.997.696 Byte (0x3d0000), 8 MiB Referenzflash. Statische Linkerwerte sind keine Messung des Laufzeitheaps. Insbesondere der nahezu vollständig belegte separat ausgewiesene 16-KiB-IRAM-Bereich wird vom ESP-IDF-Linker akzeptiert; das kombinierte DIRAM-Budget und tatsächliche Laufzeitreserven müssen auf Hardware betrachtet werden.
+
+Abschließender erfolgreicher Lauf: App-Binärdatei **1.235.968 Byte**. Slot **3.997.696 Byte**. **2.761.728 Byte Reserve**. DIRAM statisch 117.967 Byte. separat ausgewiesenes IRAM 16.383 Byte. Clean-Archive-Prüfung einschließlich komplett neuem ESP32-Build bestanden; keine zusätzlichen Buildblocker.

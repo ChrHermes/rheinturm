@@ -10,7 +10,7 @@ Design: dunkles Blaugrün, warmes Amber, optional hell/systemabhängig; lokale S
 
 ## Visuelle Prüfung
 
-Playwright erzeugt in `artifacts/` Desktop 1440×900 und Mobile 390×844 als Fullpage-PNGs: Live dunkel, Vorschau dunkel/hell und Mapping hell. Tatsächlich betrachtet: Desktop-Vorschau dunkel und Mobile-Vorschau hell. Die Modellteile sind erkennbar, 39 Bullaugen und fünf Ringe kommen aus dem API-Mapping. Beim hellen Theme wurde nach Sichtprüfung der Hover-Kontrast korrigiert, auf schmalen Displays die Navigation umgebrochen. Dies sind technische Frontansichten, keine CAD-genauen Projektionen. Licht auf dem Bildschirm ist keine photometrische Messung.
+Playwright erzeugt in `artifacts/` Desktop 1440×900 und Mobile 390×844 als Fullpage-PNGs: Live dunkel, Vorschau dunkel/hell und Mapping hell. Tatsächlich betrachtet: Desktop-Vorschau dunkel und Mobile-Vorschau hell. Die Modellteile sind erkennbar, 39 Bullaugen und fünf Ringe kommen aus dem API-Mapping. Beim hellen Theme wurden nach Sichtprüfung Hover-Kontrast und kurzzeitig kontrastarme Farbtransitionen korrigiert, auf schmalen Displays die Navigation umgebrochen. Dies sind technische Frontansichten, keine CAD-genauen Projektionen. Licht auf dem Bildschirm ist keine photometrische Messung.
 
 | Referenz | Eigene Umsetzung |
 |---|---|
