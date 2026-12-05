@@ -91,3 +91,54 @@ Zwischenläufe deckten alte Browser-Text-/Helligkeitserwartungen und einen zu sc
 Die Firmware löscht auch den Rest einer zuvor längeren Datenkette, wenn im laufenden Betrieb ein kürzeres Altprofil übernommen wird. Die globale Abschaltung sendet schwarze Pixel; den unvermeidlichen Ruhestrom kann sie elektrisch nicht trennen. Restaurant-/Techniketagenbeleuchtung ist nicht implementiert. Ältere individuelle Schema-1-Mappings bleiben bewusst erhalten und müssen vor der Montage auf das neue Referenzprofil umgestellt werden.
 
 Task-03-Zielbuild: `rheinturm.bin` **1.247.824 Byte**, Slot **3.997.696 Byte**, **2.749.872 Byte Reserve**. DIRAM statisch 117.587 Byte; separat ausgewiesenes IRAM 16.383 Byte. Das sind Build-/Linkerwerte, keine Laufzeitmessung.
+
+## NodeMCU / ESP8266 – reduzierte PL9823-Testfirmware
+
+Stand 05.12.2026. Separates Arduino-/PlatformIO-Projekt für NodeMCU 1.0 / ESP-12E,
+kein Ersatz des ESP32-S3-/ESP-IDF-Ziels. Kein Gerät angeschlossen oder geflasht.
+Aufbau und Bedienung: [esp8266-led-test.md](esp8266-led-test.md).
+
+- `RHEINTURM_TEST_PORT=18086 scripts/check.sh`: vollständig erfolgreich.
+  Zwei CTest-Ziele (bestehender Core und neue LED-Testlogik), 11 Simulator-API-Tests,
+  Persistenztests, Schemata, Svelte/TypeScript (0 Fehler / 0 Warnungen), Prettier,
+  3 Vitest-Tests, Vite-Build und **10 Playwright-Tests** erfolgreich.
+  Log: `artifacts/esp8266/check-final.log`.
+- Neue Coretests prüfen Rot/Grün unmittelbar vor und an den 500-ms-Grenzen,
+  32-Bit-Millis-Rollover, Lauflicht samt Umlauf, Einzel-RGB/Weiß, Boot-Aus,
+  explizites Aus, alle Helligkeitsstufen 0–100 %, das Löschen des Restframes bei
+  kleinerer Anzahl sowie atomare Ablehnung ungültiger Anzahl, Helligkeit, Dauer
+  und Muster. Derselbe C++17-Header wird im ESP8266-Ziel kompiliert.
+- Vier neue Browserfälle (zwei Szenarien jeweils Desktop/Mobile) verwenden exakt
+  die eingebettete HTML-Oberfläche mit **gemockter Geräte-HTTP-API**. Geprüft:
+  Übernahme von Anzahl/Helligkeit/Tempo/Muster, schmale Darstellung ohne Überlauf,
+  Fehlermeldung statt vorgetäuschter Abschaltung bei Transportfehler, Aus trotz
+  ungültiger Eingabefelder und Reihenfolge Anwenden → Aus bei laufender Anfrage.
+  Dies prüft weder den realen ESP8266-HTTP-Server noch physische LEDs.
+- `scripts/esp8266.sh --check`: erfolgreicher ESP8266-Zielbuild ohne Einlesen
+  lokaler WLAN-Zugangsdaten. PlatformIO Core 6.1.18, Plattform 4.2.1, Arduino-Core
+  3.1.2, Xtensa GCC 10.3.0, FastLED 3.9.15, C++17. Statisch RAM **31.064 Byte**,
+  Flash-Nutzungsbericht **310.543 Byte**. Log: `artifacts/esp8266/build.log`.
+- `scripts/esp8266.sh`: normaler Zielbuild zusätzlich mit der ausdrücklich
+  fiktiven Beispielkonfiguration erfolgreich. Die dafür temporär angelegte lokale
+  Headerdatei wurde anschließend entfernt; keine echten WLAN-Zugangsdaten benutzt.
+  Statisch RAM **31.092 Byte**, Flash-Nutzungsbericht **311.219 Byte**.
+  Log: `artifacts/esp8266/build-example.log`. Keine Laufzeit-Heapmessungen.
+- Shell-Syntax, clang-format, `git diff --check` sowie Git-Ausschluss des lokalen
+  WLAN-Headers und der `.pio/`-Buildausgaben geprüft.
+
+Der erste ESP8266-Build fand einen falschen `collectHeaders`-Overload-Aufruf;
+auf die variadische API des verwendeten Arduino-Cores korrigiert und erfolgreich
+neu gebaut. Python 3.12 meldet im unveränderten Framework-Tool `elf2bin.py` zwei
+SyntaxWarnings zu Escape-Sequenzen; die Binärerzeugung ist erfolgreich. Die
+bestehende Node-/Playwright-Farbvariablenwarnung betrifft nur Terminalausgabe.
+Ein erster Repository-Prüflauf war ebenfalls erfolgreich, lief aber noch ohne
+die anschließend ergänzten vier GUI-Fälle; maßgeblich ist der vollständige
+abschließende Lauf mit zehn Browsertests.
+
+Offen bleiben alle realen Hardwaretests: exaktes NodeMCU-Board/Flash und GPIO4,
+PL9823-Farbreihenfolge und Pulszeiten, Pegelwandler/Versorgung/Strom/Erwärmung,
+WLAN-Beitritt/Reconnect und DHCP-IP-Ausgabe, reale HTTP-Bedienung sowie Dauerlauf
+unter WLAN-Last insbesondere bei 256 LEDs. Der ESP8266-Treiber sperrt Interrupts
+während der Bitbanging-Ausgabe. Weder störungsfreie Ausgabe noch exakte
+500-ms-Flanken unter Netzwerklast wurden auf Hardware nachgewiesen. Die
+ESP32-S3-Firmware wurde für diese Ergänzung nicht erneut gebaut.

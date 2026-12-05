@@ -8,6 +8,11 @@ Lokales Control Center für ein 3D-Druck-Modell des Düsseldorfer Rheinturms. Se
 
 ## Simulator und Webinterface
 
+Für den vorläufigen NodeMCU-/ESP8266-Aufbau gibt es eine separate
+[PL9823-Testfirmware mit Mini-GUI](docs/esp8266-led-test.md): voreingestelltes WLAN,
+LED-Anzahl, Helligkeit, Rot/Grün-Wechsel und weitere Testmuster. Sie wird mit
+`scripts/esp8266.sh` separat gebaut und ersetzt die ESP32-S3-Firmware nicht.
+
 Voraussetzungen: macOS/Linux, C++17, CMake 3.31.6, Ninja 1.11.1, OpenSSL 3 (macOS Homebrew), Python 3.12, Node 22.14.0, npm.
 
 ```sh

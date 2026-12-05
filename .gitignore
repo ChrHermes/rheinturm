@@ -13,3 +13,7 @@ frontend/playwright-report/
 
 __pycache__/
 *.pyc
+
+# NodeMCU test firmware: local credentials and credential-bearing build outputs.
+firmware-esp8266/include/wifi.local.hpp
+.pio/
