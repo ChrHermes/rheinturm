@@ -1,4 +1,4 @@
-"""Provision the named Wi-Fi partition after flashing the verified ESP32-S3."""
+"""Provision the named Wi-Fi partition after flashing the verified ESP32-S3 or ESP32."""
 import argparse
 import os
 from pathlib import Path

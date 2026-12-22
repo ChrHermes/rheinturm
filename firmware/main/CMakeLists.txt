@@ -6,3 +6,10 @@ idf_component_register(SRCS "main.cpp" "../../core/src/core.cpp" "../../core/src
 target_compile_features(${COMPONENT_LIB} PUBLIC cxx_std_17)
 
 set_property(TARGET ${COMPONENT_LIB} PROPERTY CXX_STANDARD 17)
+
+if(CONFIG_IDF_TARGET_ESP32)
+  if(NOT RHEINTURM_LED_GPIO MATCHES "^(2|4|5|1[2-9]|2[1-3]|2[5-7]|3[23])$")
+    message(FATAL_ERROR "Specify the board's LED output with -D RHEINTURM_LED_GPIO=<gpio>")
+  endif()
+  target_compile_definitions(${COMPONENT_LIB} PRIVATE RHEINTURM_LED_GPIO=${RHEINTURM_LED_GPIO})
+endif()

@@ -663,7 +663,12 @@
           <h2>Inbetriebnahme · {wizard + 1} / {steps.length}</h2>
           <p>{steps[wizard]}</p>
           <p>
-            Referenz: ESP32-S3 · 8 MiB · GPIO 48 vorläufig · RMT/DMA · PL9823.
+            {#if status?.board}
+              {status.board.chip.toUpperCase()} · {status.board.flashMiB} MiB · GPIO
+              {status.board.ledGpio} · {status.board.dma ? 'RMT/DMA' : 'RMT'} · PL9823.
+            {:else}
+              Referenz: ESP32-S3 · 8 MiB · GPIO 48 vorläufig · RMT/DMA · PL9823.
+            {/if}
             Reale Versorgung und Signalqualität messen.
           </p>
           <div class="buttons">
@@ -846,7 +851,11 @@
           <p>Firmware / UI <strong>{status?.version}</strong></p>
           <p>
             Ausgabe <strong
-              >{status?.simulator ? 'Virtueller Adapter' : 'RMT / DMA'}</strong
+              >{status?.simulator
+                ? 'Virtueller Adapter'
+                : status?.board?.dma
+                  ? 'RMT / DMA'
+                  : 'RMT'}</strong
             >
           </p>
           <p>Laufzeit <strong>{Math.floor(status?.uptime || 0)} s</strong></p>

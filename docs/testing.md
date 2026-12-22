@@ -163,3 +163,25 @@ ESP32-S3-Firmware wurde für diese Ergänzung nicht erneut gebaut.
   8 MiB und eingebetteter Weboberfläche erfolgreich gebaut. App-Datei
   1.248.720 Byte, 69 % des kleinsten OTA-Slots frei. Partition `wifi_pair`
   bei 0x7d0000, Größe 4 KiB. Build ohne lokale WLAN-Daten.
+
+## 2026-12-22 – separates Profil für ESP32 mit 4 MiB
+
+- Beide Zielbuilds mit ESP-IDF 5.4.2 im Docker-Image `espressif/idf:v5.4.2`
+  und frisch eingebetteter UI erfolgreich. Die IDF-Kommandos wurden im
+  Container ausgeführt, das Frontend und die Einbettung in WSL.
+- ESP32 mit GPIO 18 ausschließlich als Testwert, RMT ohne DMA. App 1.249.536
+  Byte, beide OTA-Slots je 0x1e0000 Byte, 36 % frei. Image-Prüfsumme und
+  Validierungshash laut esptool gültig. Fehlender GPIO im Build-Skript und
+  GPIO 48 in der ESP32-CMake-Konfiguration erwartungsgemäß abgelehnt.
+- S3-Standardbuild mit 8 MiB und RMT/DMA, App 1.250.352 Byte, 69 % frei.
+- Die korrigierte lokale `.env` besteht die Format- und Längenprüfung für
+  beide Netze. Keine Verbindungsprüfung. Boardbezeichnung und LED-GPIO für
+  COM3 noch offen. Kein Flash, kein Test von WLAN-Wechsel, RMT, OTA oder
+  Stromversorgung auf dem Gerät.
+- `scripts/check.sh` abschließend erfolgreich mit 2 CTest-Fällen, 11 API-Tests,
+  Persistenz, 2 WLAN-Formatprüfungen, Schemata, Svelte, Prettier, 3 Vitest-Fällen,
+  Produktionsbuild und 12 Playwright-Fällen einschließlich simulierter ESP32-
+  Profilanzeige auf Desktop und Mobilgeräten. Im ersten Lauf liefen beide
+  Konflikttests beim Speichern in einen Timeout. Der Test wartet jetzt vor
+  der Farbänderung auf den abgeschlossenen Import. Das Verhalten der UI bei
+  Eingaben während eines laufenden Imports wurde nicht geändert.

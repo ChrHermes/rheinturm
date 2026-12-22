@@ -1,6 +1,6 @@
 # Setup, OTA und USB-Recovery
 
-## Erstflash
+## Erstflash ESP32-S3 mit 8 MiB
 
 Kein angeschlossenes Gerät wurde geflasht. Vor Ausführung Board, Flashgröße und serielle Schnittstelle prüfen. `./scripts/firmware.sh` erzeugt die zueinander passenden Dateien. ESP-IDF-Umgebung laden:
 
@@ -15,15 +15,35 @@ Die generierten `build/flash_args` und `build/flasher_args.json` sind maßgeblic
 
 Ohne WLAN-Konfiguration startet ein WPA2-Setup-AP `Rheinturm-XXXX`, gerätespezifisches Zufallspasswort und Setup-Geheimnis ausschließlich über USB. AP endet nach 15 Minuten. Neu starten, um bei fehlender WLAN-Konfiguration ein neues Setup-Fenster zu öffnen. Im Browser eigenes Admin-Passwort setzen. Kein universelles Standardpasswort.
 
+## Klassischer ESP32 mit 4 MiB
+
+Für einen bestätigten klassischen ESP32 mit 4 MiB und bekanntem LED-Ausgang
+die IDF-5.4.2-Werkzeuge für `esp32` installieren. Aus dem Projektstamm in
+der IDF-Umgebung ausführen. GPIO und PORT durch die geprüften Werte ersetzen.
+
+```sh
+python3 scripts/wifi.py &&
+./scripts/firmware.sh esp32 GPIO &&
+(cd firmware/build-esp32 && python -m esptool --chip esp32 -p PORT write_flash @flash_args) &&
+python3 scripts/wifi.py --port PORT
+```
+
+Der Bootloader beginnt bei 0x1000, die Partitionstabelle bei 0x8000,
+OTA-Daten bei 0x29000. Apps liegen bei 0x30000 und 0x210000 mit je
+0x1e0000 Byte. Nur die zusammengehörigen Dateien aus `build-esp32` verwenden.
+Für OTA dasselbe Ziel und denselben GPIO bauen. Der Chip wird geprüft,
+die Verdrahtung kann der Controller nicht erkennen. Bei einem Wechsel von
+einer fremden Partitionstabelle können bisherige Daten verloren gehen.
+
 ## WLAN aus .env
 
-Optional für ESP32-S3 mit 8 MiB. Im Projektstamm in der ignorierten `.env` je
+Optional für beide Profile. Im Projektstamm in der ignorierten `.env` je
 eine Zeile `NAME=Wert` für `PRIMARY_WIFI_SSID`, `PRIMARY_WIFI_PASS`,
 `SECONDARY_WIFI_SSID` und `SECONDARY_WIFI_PASS` hinterlegen. Einfache oder
 doppelte äußere Anführungszeichen sind möglich. Keine Shell-Auswertung.
 Beide Netze benötigen eine SSID mit 1–32 Bytes und ein Passwort mit 8–63 Bytes
 (WPA2 oder höher). In der geladenen IDF-Umgebung aus dem Projektstamm nach
-Boardprüfung und Build ausführen. PORT jeweils durch die Schnittstelle ersetzen.
+Boardprüfung und Build für den S3 ausführen. Für den klassischen ESP32 gilt die Befehlsfolge oben. PORT jeweils durch die Schnittstelle ersetzen.
 
 ```sh
 python3 scripts/wifi.py &&
@@ -33,7 +53,7 @@ python3 scripts/wifi.py --port PORT &&
 ```
 
 Der erste Aufruf validiert nur. Der zweite ersetzt über IDF-Parttool die
-Partition `wifi_pair` (0x7d0000, 4 KiB). Das temporäre Abbild wird danach
+Partition `wifi_pair` (4 KiB bei 0x7d0000 auf S3 bzw. 0x3f0000 auf ESP32). Das temporäre Abbild wird danach
 entfernt. Die Passwörter liegen im Geräteflash im Klartext. Keine Flash-Abzüge
 weitergeben. App, Release und Konfigurationsbackup enthalten diese Daten nicht.
 Für ältere Partitionstabellen ist einmalig USB nötig, OTA allein ergänzt die

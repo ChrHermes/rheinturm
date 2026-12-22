@@ -44,6 +44,8 @@ Bei lokal fehlendem Python-Zertifikatsspeicher kann `SSL_CERT_FILE=/etc/ssl/cert
 
 `scripts/firmware.sh` baut das Frontend frisch und komprimiert alle Assets deterministisch in die App. Partitionstabelle: 8 MiB, zwei gleich große OTA-Slots mit je 0x3d0000 Byte. Referenz GPIO 48 ist **vorläufig**, siehe [Hardware](docs/hardware.md).
 
+Für den klassischen ESP32 mit 4 MiB zusätzlich `esp32` mit dem IDF-Installer installieren. `./scripts/firmware.sh esp32 GPIO` baut das Hauptprojekt separat in `firmware/build-esp32`. GPIO durch die bestätigte Nummer der LED-Datenleitung ersetzen. [Bau- und Flash-Anleitung für 4 MiB](docs/recovery.md#klassischer-esp32-mit-4-mib). Das Release-Skript bleibt auf das S3-Profil beschränkt.
+
 Für Primär- und Ersatz-WLAN aus der lokalen `.env` vorab `python3 scripts/wifi.py` ausführen und beim Erstflash die [USB-Anleitung](docs/recovery.md#wlan-aus-env) beachten.
 
 Erstflash nach bewusster Boardprüfung: ESP-IDF-Umgebung laden, `cd firmware && idf.py -p PORT flash monitor`. **Dies wurde hier nicht ausgeführt.** Setup-AP/Geheimnis über USB ablesen. OTA: System → lokales App-Image → bestätigen. USB-Recovery, Offsets und Datenwirkungen stehen in [docs/recovery.md](docs/recovery.md).

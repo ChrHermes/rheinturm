@@ -2,8 +2,10 @@
 
 ## Unveröffentlicht
 
+- Separates ESP32-Profil für 4 MiB mit zwei OTA-Slots, RMT ohne DMA, GPIO beim Build und Profilanzeige in der Diagnose.
+
 - Dashboard, Anmeldung und Verbindungsstatus überarbeitet. Navigation und Modus melden die aktive Auswahl an Screenreader.
-- ESP32-S3 unterstützt zwei WLAN-Profile aus der lokalen `.env` über eine separate USB-Provisionierung.
+- Beide ESP32-Profile unterstützen zwei WLAN-Profile aus der lokalen `.env` über eine separate USB-Provisionierung.
 
 ## 1.0.0 – lokaler Release Candidate
 

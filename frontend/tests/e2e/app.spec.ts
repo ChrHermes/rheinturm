@@ -106,12 +106,12 @@ test('diagnostics, restore validation, conflicts and reconnect', async ({
     .getByRole('textbox', { name: 'Backup-JSON' })
     .fill(JSON.stringify(backup));
   await page.getByRole('button', { name: 'Import prüfen' }).click();
-  await expect(
-    page.getByRole('button', { name: 'Geprüften Import bestätigen' }),
-  ).toBeVisible();
-  await page
-    .getByRole('button', { name: 'Geprüften Import bestätigen' })
-    .click();
+  const confirmImport = page.getByRole('button', {
+    name: 'Geprüften Import bestätigen',
+  });
+  await expect(confirmImport).toBeVisible();
+  await confirmImport.click();
+  await expect(confirmImport).toHaveCount(0);
   await page.getByRole('button', { name: 'Beleuchtung', exact: true }).click();
   await page.getByLabel('Zeitleuchten Hex').fill('#AABBCC');
   await page.evaluate(async () => {
@@ -130,4 +130,22 @@ test('diagnostics, restore validation, conflicts and reconnect', async ({
   await expect(page.getByText(/Offline · letzter Empfang/)).toBeVisible();
   await page.context().setOffline(false);
   await expect(page.getByText('Verbunden', { exact: true })).toBeVisible();
+});
+
+test('diagnostics show the classic ESP32 profile without DMA', async ({
+  page,
+}) => {
+  await page.route('**/api/v1/status', async (route) => {
+    const response = await route.fetch();
+    const json = await response.json();
+    json.board = { chip: 'esp32', flashMiB: 4, ledGpio: 18, dma: false };
+    await route.fulfill({ response, json });
+  });
+  await page.goto('/');
+  await page.getByLabel('Admin-Passwort').fill('Ephemeral-test-only-123');
+  await page.getByRole('button', { name: 'Anmelden', exact: true }).click();
+  await page.locator('nav').getByText('Diagnose').click();
+  await expect(
+    page.getByText('ESP32 · 4 MiB · GPIO 18 · RMT · PL9823.'),
+  ).toBeVisible();
 });

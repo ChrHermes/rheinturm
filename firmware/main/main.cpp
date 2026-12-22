@@ -201,9 +201,9 @@ static esp_err_t output(const J &cfg, const J &f) {
     tx.gpio_num = gpio_num_t(LED_GPIO);
     tx.clk_src = RMT_CLK_SRC_DEFAULT;
     tx.resolution_hz = 20000000;
-    tx.mem_block_symbols = 1024;
+    tx.mem_block_symbols = RMT_DMA ? 1024 : 256;
     tx.trans_queue_depth = 1;
-    tx.flags.with_dma = true;
+    tx.flags.with_dma = RMT_DMA;
     auto error = rmt_new_tx_channel(&tx, &ledChannel);
     if (error != ESP_OK)
       return error;
@@ -360,7 +360,7 @@ static esp_err_t upload(httpd_req_t *r) {
       auto image = (esp_image_header_t *)buf;
       auto desc =
           (esp_app_desc_t *)(buf + sizeof(esp_image_header_t) + sizeof(esp_image_segment_header_t));
-      if (image->magic != ESP_IMAGE_HEADER_MAGIC || image->chip_id != ESP_CHIP_ID_ESP32S3 ||
+      if (image->magic != ESP_IMAGE_HEADER_MAGIC || image->chip_id != CONFIG_IDF_FIRMWARE_CHIP_ID ||
           strncmp(desc->project_name, "rheinturm", 32) != 0) {
         err = ESP_FAIL;
         break;
@@ -511,6 +511,12 @@ static esp_err_t route(httpd_req_t *r) {
     mdns_hostname_set(service.engine.config["hostname"].get<std::string>().c_str());
     if (networkUp)
       startSntp();
+  }
+  if (path == "/api/v1/status" && result.status == 200) {
+    result.body["board"] = {{"chip", CONFIG_IDF_TARGET},
+                            {"flashMiB", FLASH_MIB},
+                            {"ledGpio", LED_GPIO},
+                            {"dma", RMT_DMA}};
   }
   if (path == "/api/v1/frame" && result.status == 200) {
     result.body["outputKind"] = "computed";

@@ -3,6 +3,7 @@ build/
 node_modules/
 dist/
 firmware/sdkconfig
+firmware/build-esp32/
 firmware/managed_components/
 artifacts/
 *.store*

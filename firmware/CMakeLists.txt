@@ -1,4 +1,7 @@
 cmake_minimum_required(VERSION 3.20)
 include($ENV{IDF_PATH}/tools/cmake/project.cmake)
+if(IDF_TARGET STREQUAL "esp32")
+  idf_build_set_property(DEPENDENCIES_LOCK "dependencies.esp32.lock")
+endif()
 file(STRINGS "../VERSION" PROJECT_VER)
 project(rheinturm)
