@@ -1,5 +1,10 @@
 # Changelog
 
+## Unveröffentlicht
+
+- Dashboard, Anmeldung und Verbindungsstatus überarbeitet. Navigation und Modus melden die aktive Auswahl an Screenreader.
+- ESP32-S3 unterstützt zwei WLAN-Profile aus der lokalen `.env` über eine separate USB-Provisionierung.
+
 ## 1.0.0 – lokaler Release Candidate
 
 - Gemeinsamer C++17-Uhren-/Mapping-/Effekt-/Renderingkern, Host-Simulator und ESP-IDF-Zieladapter.

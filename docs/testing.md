@@ -142,3 +142,24 @@ unter WLAN-Last insbesondere bei 256 LEDs. Der ESP8266-Treiber sperrt Interrupts
 während der Bitbanging-Ausgabe. Weder störungsfreie Ausgabe noch exakte
 500-ms-Flanken unter Netzwerklast wurden auf Hardware nachgewiesen. Die
 ESP32-S3-Firmware wurde für diese Ergänzung nicht erneut gebaut.
+
+## 2026-12-22 – Dashboard und USB-WLAN-Profile
+
+- `scripts/check.sh` vollständig bestanden. 2 CTest-Fälle, 11 HTTP-/SSE-Fälle,
+  Persistenz, 2 Tests für das WLAN-Datenformat mit fiktiven Daten, JSON-Schemata,
+  Svelte-Check ohne Fehler oder Warnungen, Prettier, 3 Vitest-Fälle, Vite-Build
+  und 10 Playwright-Fälle auf Desktop und Mobilgeräten. Desktop dunkel und
+  mobile Vorschau hell zusätzlich visuell kontrolliert.
+- Der erste Lauf stoppte bei noch fehlendem `jsonschema`. Im erfolgreichen
+  Durchlauf kam 4.23.0 über PYTHONPATH. Anschließend die Schemata auch mit
+  der fertig installierten Projektumgebung geprüft.
+- Parttool-Aufruf und Löschen der temporären Datei mit simuliertem Parttool
+  geprüft. Git ignoriert die lokale `.env`. Deren primäres Passwort bestand
+  die Längenprüfung nicht. Keine Profile auf Hardware übertragen.
+- COM3 mit esptool 4.8.1 identifiziert. ESP32-D0WD-V3 Rev. 3.1 mit 4 MiB,
+  inkompatibel zum S3-Ziel. Kein Flash geschrieben. WLAN-Beitritt, Wechsel,
+  Reset, LED-Ausgabe und OTA auf dem Zielgerät bleiben ungeprüft.
+- ESP-IDF 5.4.2 im Docker-Image `espressif/idf:v5.4.2`, ESP32-S3 mit
+  8 MiB und eingebetteter Weboberfläche erfolgreich gebaut. App-Datei
+  1.248.720 Byte, 69 % des kleinsten OTA-Slots frei. Partition `wifi_pair`
+  bei 0x7d0000, Größe 4 KiB. Build ohne lokale WLAN-Daten.

@@ -7,6 +7,12 @@ test('Login, twin, preview, profiles, mapping and backup', async ({
   await page.getByRole('button', { name: 'Anmelden', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
   await expect(page.locator('[data-position]')).toHaveCount(63);
+  await expect(page.locator('nav [aria-current="page"]')).toHaveText(
+    'Dashboard',
+  );
+  await expect(page.locator('.mode-switch [aria-pressed="true"]')).toHaveCount(
+    1,
+  );
   await page.getByLabel('Darstellung').selectOption('dark');
   await page.evaluate(() => scrollTo(0, 0));
   await page.screenshot({

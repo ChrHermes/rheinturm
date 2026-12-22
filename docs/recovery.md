@@ -15,6 +15,37 @@ Die generierten `build/flash_args` und `build/flasher_args.json` sind maßgeblic
 
 Ohne WLAN-Konfiguration startet ein WPA2-Setup-AP `Rheinturm-XXXX`, gerätespezifisches Zufallspasswort und Setup-Geheimnis ausschließlich über USB. AP endet nach 15 Minuten. Neu starten, um bei fehlender WLAN-Konfiguration ein neues Setup-Fenster zu öffnen. Im Browser eigenes Admin-Passwort setzen. Kein universelles Standardpasswort.
 
+## WLAN aus .env
+
+Optional für ESP32-S3 mit 8 MiB. Im Projektstamm in der ignorierten `.env` je
+eine Zeile `NAME=Wert` für `PRIMARY_WIFI_SSID`, `PRIMARY_WIFI_PASS`,
+`SECONDARY_WIFI_SSID` und `SECONDARY_WIFI_PASS` hinterlegen. Einfache oder
+doppelte äußere Anführungszeichen sind möglich. Keine Shell-Auswertung.
+Beide Netze benötigen eine SSID mit 1–32 Bytes und ein Passwort mit 8–63 Bytes
+(WPA2 oder höher). In der geladenen IDF-Umgebung aus dem Projektstamm nach
+Boardprüfung und Build ausführen. PORT jeweils durch die Schnittstelle ersetzen.
+
+```sh
+python3 scripts/wifi.py &&
+(cd firmware && idf.py -p PORT flash) &&
+python3 scripts/wifi.py --port PORT &&
+(cd firmware && idf.py -p PORT monitor)
+```
+
+Der erste Aufruf validiert nur. Der zweite ersetzt über IDF-Parttool die
+Partition `wifi_pair` (0x7d0000, 4 KiB). Das temporäre Abbild wird danach
+entfernt. Die Passwörter liegen im Geräteflash im Klartext. Keine Flash-Abzüge
+weitergeben. App, Release und Konfigurationsbackup enthalten diese Daten nicht.
+Für ältere Partitionstabellen ist einmalig USB nötig, OTA allein ergänzt die
+Partition nicht.
+
+Ein im Webinterface gespeichertes WLAN hat Vorrang. Sonst beginnt der Controller
+mit dem Primärnetz und wechselt bei fehlgeschlagenen Verbindungsversuchen
+zwischen beiden Netzen. Eine funktionierende Ersatzverbindung bleibt bestehen.
+Nach Verbindungsverlust beginnt er wieder beim Primärnetz. Sind beide Netze
+unerreichbar, die Daten per USB korrigieren. WLAN- und Werksreset löschen auch
+das Netzpaar. Ohne gültige Profile bleibt der Setup-AP verfügbar.
+
 ## OTA
 
 Im Systembereich lokales `rheinturm.bin` auswählen und Update bewusst bestätigen. Session, CSRF und Origin/Host werden geprüft. Image wird in den inaktiven Slot gestreamt, Chip/Projekt/Größe und ESP-Imageintegrität geprüft, erst danach wird Bootpartition umgeschaltet. Verbindungsabbruch oder ungültige Daten lassen aktives Image unangetastet. Nach Reconnect Status prüfen; Upload allein beweist keinen gesunden Boot.

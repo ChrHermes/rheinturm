@@ -8,7 +8,9 @@
 #include "esp_log.h"
 #include "esp_netif.h"
 #include "esp_ota_ops.h"
+#include "esp_partition.h"
 #include "esp_random.h"
+#include "esp_rom_crc.h"
 #include "esp_sntp.h"
 #include "esp_timer.h"
 #include "esp_wifi.h"
@@ -113,6 +115,42 @@ static void startSntp() {
   esp_sntp_set_sync_interval(3600000);
   esp_sntp_init();
 }
+struct WifiPair {
+  char magic[4];
+  struct {
+    uint8_t ssid[32], password[64];
+  } profiles[2];
+  uint32_t crc;
+};
+static_assert(sizeof(WifiPair) == 200);
+static const esp_partition_t *wifiPartition;
+static WifiPair pairData{};
+static bool paired = false;
+
+static bool loadPair() {
+  if (!wifiPartition ||
+      esp_partition_read(wifiPartition, 0, &pairData, sizeof pairData) != ESP_OK ||
+      memcmp(pairData.magic, "RTW1", 4) ||
+      pairData.crc != esp_rom_crc32_le(0, reinterpret_cast<const uint8_t *>(&pairData),
+                                       offsetof(WifiPair, crc)))
+    return false;
+  for (const auto &profile : pairData.profiles) {
+    auto length = strnlen(reinterpret_cast<const char *>(profile.password), 64);
+    if (!profile.ssid[0] || length < 8 || length > 63)
+      return false;
+  }
+  return true;
+}
+
+static esp_err_t selectProfile() {
+  const auto &profile = pairData.profiles[retries % 2];
+  wifi_config_t cfg{};
+  memcpy(cfg.sta.ssid, profile.ssid, sizeof profile.ssid);
+  memcpy(cfg.sta.password, profile.password, sizeof profile.password);
+  cfg.sta.threshold.authmode = WIFI_AUTH_WPA2_PSK;
+  return esp_wifi_set_config(WIFI_IF_STA, &cfg);
+}
+
 static void wifiEvent(void *, esp_event_base_t base, int32_t id, void *data) {
   Guard g;
   if (base == WIFI_EVENT && id == WIFI_EVENT_SCAN_DONE) {
@@ -125,10 +163,11 @@ static void wifiEvent(void *, esp_event_base_t base, int32_t id, void *data) {
     scanning = false;
   }
   if (base == WIFI_EVENT && id == WIFI_EVENT_STA_DISCONNECTED) {
+    retries = networkUp ? 0 : retries + 1;
     networkUp = false;
     if (service.engine.timeState == "synced")
       service.engine.timeState = "holdover";
-    retryAt = mono() + std::min(60, 1 << std::min(retries++, 6));
+    retryAt = mono() + std::min(60, 1 << std::min(retries, 6));
   }
   if (base == IP_EVENT && id == IP_EVENT_STA_GOT_IP) {
     auto e = (ip_event_got_ip_t *)data;
@@ -137,6 +176,7 @@ static void wifiEvent(void *, esp_event_base_t base, int32_t id, void *data) {
     deviceIp = ip;
     networkUp = true;
     retries = 0;
+    retryAt = 0;
     startSntp();
   }
 }
@@ -235,8 +275,10 @@ static void renderTask(void *) {
         service.engine.timeState = "holdover";
       renderTicks++;
       if (!networkUp && retryAt > 0 && mono() > retryAt) {
-        esp_wifi_connect();
-        retryAt = mono() + 60;
+        if ((!paired || selectProfile() == ESP_OK) && esp_wifi_connect() == ESP_OK)
+          retryAt = mono() + 60;
+        else
+          retryAt = mono() + 5;
       }
       if (apUntil > 0 && mono() > apUntil) {
         esp_wifi_set_mode(WIFI_MODE_STA);
@@ -541,13 +583,19 @@ extern "C" void app_main() {
   ESP_ERROR_CHECK(esp_event_handler_register(IP_EVENT, IP_EVENT_STA_GOT_IP, wifiEvent, nullptr));
   ESP_ERROR_CHECK(esp_wifi_set_storage(WIFI_STORAGE_FLASH));
   wifi_config_t saved{};
-  esp_wifi_get_config(WIFI_IF_STA, &saved);
   ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_STA));
-  if (!saved.sta.ssid[0])
+  ESP_ERROR_CHECK(esp_wifi_get_config(WIFI_IF_STA, &saved));
+  wifiPartition =
+      esp_partition_find_first(ESP_PARTITION_TYPE_DATA, ESP_PARTITION_SUBTYPE_ANY, "wifi_pair");
+  paired = !saved.sta.ssid[0] && loadPair();
+  if (paired) {
+    ESP_ERROR_CHECK(esp_wifi_set_storage(WIFI_STORAGE_RAM));
+    ESP_ERROR_CHECK(selectProfile());
+  } else if (!saved.sta.ssid[0])
     setupAP();
   ESP_ERROR_CHECK(esp_wifi_start());
-  if (saved.sta.ssid[0])
-    esp_wifi_connect();
+  if ((paired || saved.sta.ssid[0]) && esp_wifi_connect() != ESP_OK)
+    retryAt = mono() + 1;
   ESP_ERROR_CHECK(mdns_init());
   mdns_hostname_set(service.engine.config["hostname"].get<std::string>().c_str());
   mdns_service_add(nullptr, "_http", "_tcp", 80, nullptr, 0);
@@ -564,8 +612,10 @@ extern "C" void app_main() {
       memcpy(cfg.sta.ssid, ssid.data(), ssid.size());
       memcpy(cfg.sta.password, pw.data(), pw.size());
       esp_wifi_disconnect();
-      if (esp_wifi_set_config(WIFI_IF_STA, &cfg) != ESP_OK)
+      if (esp_wifi_set_storage(WIFI_STORAGE_FLASH) != ESP_OK ||
+          esp_wifi_set_config(WIFI_IF_STA, &cfg) != ESP_OK)
         throw Error(503, "Wi-Fi config");
+      paired = false;
       retryAt = mono() + 1;
       return {200, {{"state", "connecting"}}};
     }
@@ -591,7 +641,12 @@ extern "C" void app_main() {
         throw Error(403, "password confirmation");
       if (path != "/system/restart") {
         wifi_config_t empty{};
-        esp_wifi_set_config(WIFI_IF_STA, &empty);
+        if ((wifiPartition &&
+             esp_partition_erase_range(wifiPartition, 0, wifiPartition->size) != ESP_OK) ||
+            esp_wifi_set_storage(WIFI_STORAGE_FLASH) != ESP_OK ||
+            esp_wifi_set_config(WIFI_IF_STA, &empty) != ESP_OK)
+          throw Error(503, "Wi-Fi reset");
+        paired = false;
       }
       if (path == "/system/factory-reset") {
         nvs_erase_all(nvs);

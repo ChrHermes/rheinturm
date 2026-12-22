@@ -296,6 +296,7 @@
   {#if logged}
     <nav aria-label="Hauptnavigation">
       {#each tabs as item}<button
+          aria-current={tab === item ? 'page' : undefined}
           class:active={tab === item}
           onclick={() => (tab = item)}>{item}</button
         >{/each}
@@ -321,6 +322,7 @@
 </header>
 {#if !logged}
   <main class="login">
+    <strong class="brand">Rheinturm · Lichtzeitpegel</strong>
     <h1>{setup ? 'Einrichtung' : 'Anmeldung'}</h1>
     <p>
       {setup
@@ -385,6 +387,7 @@
         </p>
         <div class="mode-switch">
           {#each Object.entries(modes) as [key, label]}<button
+              aria-pressed={config.mode === key}
               class:active={config.mode === key}
               onclick={() => action(() => mode(key))}>{label}</button
             >{/each}
