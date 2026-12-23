@@ -185,3 +185,28 @@ ESP32-S3-Firmware wurde für diese Ergänzung nicht erneut gebaut.
   Konflikttests beim Speichern in einen Timeout. Der Test wartet jetzt vor
   der Farbänderung auf den abgeschlossenen Import. Das Verhalten der UI bei
   Eingaben während eines laufenden Imports wurde nicht geändert.
+
+## 2026-12-23 – USB-Flash ESP32 DevKit V1
+
+- Vom Betreiber als DevKit V1 mit geplanter Datenleitung an GPIO 18 bestätigt.
+  COM3 mit esptool 4.8.1 erneut als ESP32-D0WD-V3 Rev. 3.1 mit 4 MiB erkannt.
+  Keine LEDs angeschlossen.
+- Hauptprojekt Stand `3fa36b4`, ESP-IDF 5.4.2, Ziel esp32, GPIO 18 im
+  Compileraufruf geprüft. App 1.249.536 Byte. SHA-256 der App-Datei
+  `9f508157b37d7a48d67d2bafbf61ad88bf5cc23de8bcad292efd296822ab4530`.
+  Bootloader, Partitionstabelle, OTA-Daten, App und beide frisch aus der
+  lokalen .env erzeugten Profile per USB geschrieben. Alle fünf Bereiche
+  durch esptool verifiziert. Kein vollständiges Löschen oder Flash-Backup.
+- Rheinturm 1.0.0 startet. Bei der ersten beobachteten Initialisierung
+  vollständige Funkkalibrierung, danach Beitritt zum Fallback-Netz und DHCP.
+  Das Primärnetz war beim lokalen Windows-WLAN-Scan nicht sichtbar.
+  Beim weiteren Reset zunächst ein abgebrochener Authentifizierungsversuch,
+  anschließend Gerät wieder über HTTP erreichbar, MAC-Zuordnung bestätigt.
+  Auth-Status meldet reale Hardware mit ausstehender Ersteinrichtung.
+  Ausgeliefertes HTML, JS und CSS nach Dekompression per SHA-256 identisch
+  zum lokalen Produktionsbuild.
+- `scripts/check.sh` bestanden einschließlich 2 CTest-, 11 HTTP-/SSE-,
+  2 WLAN-, 3 Vitest- und 12 Playwright-Fällen sowie Persistenz, Schemata,
+  Svelte-Check, Formatprüfung und Build. Browserfälle liefen am Simulator.
+- Offen bleiben Primärnetz-Beitritt, authentifizierte Bedienung am Gerät,
+  LED-Signal, Stromversorgung, OTA und Dauerbetrieb.
